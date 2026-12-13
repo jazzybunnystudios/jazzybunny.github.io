@@ -492,3 +492,8 @@ body.maintenance-on .adminbar { display: none; }
   .row { flex-direction: column; align-items: stretch; }
   .row-cell { flex: 1 1 auto !important; }
 }
+
+/* Fußzeile bleibt unten, auch wenn die Seite wenig Inhalt hat */
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body > * { flex-shrink: 0; }
+body > main { flex: 1 0 auto; }
