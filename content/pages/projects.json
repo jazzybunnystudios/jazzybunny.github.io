@@ -16,13 +16,22 @@
       "title": "My Projects"
     },
     {
-      "type": "text",
-      "width": "schmal",
-      "align": "mitte",
+      "type": "split",
+      "side": "links",
       "bg": "standard",
       "bgform": "kasten",
       "pad": "normal",
-      "body": "**Coming soon...**"
+      "title": "Project Pony",
+      "body": "",
+      "buttons": [
+        {
+          "label": "Coming soon",
+          "link": "",
+          "style": "rahmen"
+        }
+      ],
+      "image": "/images/uploads/theater-kino-vorhaenge-mit-fokus-lichtvektor-illustration-10.avif",
+      "anchor": ""
     }
   ]
 }
