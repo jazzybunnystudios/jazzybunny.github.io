@@ -1,6 +1,15 @@
 {
-  "title": "Startseite",
-  "description": "",
+  "title": "JazzyBunny Studios",
+  "description": "Hello im Jazzybunny and this is my Website. Here you can find my mods, art and more have fun! :)",
   "bare": false,
-  "blocks": []
+  "blocks": [
+    {
+      "type": "image",
+      "width": "schmal",
+      "align": "rechts",
+      "bg": "standard",
+      "pad": "normal",
+      "image": "/images/uploads/84a031a8-03a4-4c47-bedb-12b24d1fbf82.png"
+    }
+  ]
 }
