@@ -4,11 +4,14 @@
   "bare": false,
   "blocks": [
     {
-      "type": "image",
-      "width": "schmal",
+      "size": 70,
+      "bg": "dunkel",
       "align": "rechts",
-      "bg": "standard",
+      "width": "schmal",
+      "caption": "",
+      "alt": "",
       "pad": "normal",
+      "type": "image",
       "image": "/images/uploads/84a031a8-03a4-4c47-bedb-12b24d1fbf82.png"
     }
   ]
