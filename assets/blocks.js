@@ -26,7 +26,12 @@
   // Groessen-Regler: 0–200 %, Standard 100 % -> Faktor 0–2
   function scale(x) { return num(x, 100, 0, 200) / 100; }
   // Breite fuer Bilder: Grundbreite × Faktor, nie breiter als der Bildschirm
-  function scaledWidth(base, s) { return 'width:min(calc(' + base + ' * ' + s + '), calc(100vw - 32px))'; }
+  // In einer Reihe (nebeneinander) zaehlt die Breite der Zelle statt der Seite.
+  var inCell = 0;
+  function scaledWidth(base, s) {
+    if (inCell) return 'width:min(calc(100% * ' + s + '), 100%)';
+    return 'width:min(calc(' + base + ' * ' + s + '), calc(100vw - 32px))';
+  }
 
   /**
    * Macht aus dem, was im Admin bei "Link" steht, eine echte Adresse:
@@ -161,7 +166,7 @@
     if (b.link) img = '<a ' + aAttrs(b.link) + '>' + img + '</a>';
     var voll = b.width === 'voll';
     var base = voll ? '100vw' : (b.width === 'schmal' ? '760px' : '1232px');
-    var style = voll ? 'width:min(calc(100vw * ' + s + '), 100vw)' : scaledWidth(base, s);
+    var style = voll && !inCell ? 'width:min(calc(100vw * ' + s + '), 100vw)' : scaledWidth(base, s);
     var boxed = b._box ? ' ' + b._box : '';
     b._boxUsed = !!b._box;
     return '<div class="img-box"><figure class="figure' + (voll && s >= 1 && !boxed ? ' full' : '') + boxed + '" style="' + style + '">' + img +
@@ -282,23 +287,24 @@
   var BG = { abgesetzt: 'bg-soft', dunkel: 'bg-sunken', akzent: 'bg-accent' };
   var ALIGN = { links: 'align-left', mitte: 'align-center', rechts: 'align-right' };
 
-  JB.renderBlock = function (b, i) {
-    b = b || {};
+  // Gemeinsamer Aufbau fuer Bausteine – ganz oben auf der Seite (Abschnitt)
+  // oder als Zelle in einer Reihe.
+  function build(b, i, cell) {
     var fn = R[b.type];
-    if (!fn) return '';
+    if (!fn) return null;
     b._i = i;
     var inner;
 
     // Hintergrund: Standard ist ein abgerundeter Kasten um den Inhalt,
-    // "ganze Breite" faerbt den ganzen Streifen wie frueher.
+    // "ganze Breite" faerbt den ganzen Streifen wie frueher (nicht in Zellen).
     var bgCls = BG[b.bg] || '';
-    var box = bgCls && b.bgform !== 'voll' ? 'blk-box ' + bgCls : '';
+    var box = bgCls && (cell || b.bgform !== 'voll') ? 'blk-box ' + bgCls : '';
     b._box = box;
     b._boxUsed = false;
     try { inner = fn(b); } catch (e) { console.error('Baustein', b.type, e); inner = ''; }
     if (box && !b._boxUsed) inner = '<div class="' + box + '">' + inner + '</div>';
 
-    var cls = ['blk', 'blk-' + b.type, SPACING[b.pad] || '', box ? 'has-box' : bgCls, ALIGN[b.align] || ''];
+    var cls = ['blk-' + b.type, cell ? '' : SPACING[b.pad] || '', box ? 'has-box' : bgCls, ALIGN[b.align] || ''];
     if (b.type === 'hero') cls.push('hero-h-' + (b.height || 'normal'));
     if (b.type === 'spacer') cls.push({ klein: 'pad-s', gross: 'pad-l' }[b.size] || '');
 
@@ -309,11 +315,34 @@
       cls.push('has-bgimg');
       bgimg = '<div class="blk-bgimg" style="background-image:url(\'' + esc(asset(src)) + '\');--shade:' + shade + '%"></div>';
     }
+    return { inner: inner, cls: cls.filter(Boolean).join(' '), bgimg: bgimg };
+  }
+
+  // Reihe: mehrere Bausteine nebeneinander (auf dem Handy untereinander)
+  R.row = function (b) {
+    var items = arr(b.items);
+    if (!items.length) return '';
+    inCell++;
+    var html = '<div class="row v-' + (b.valign || 'oben') + ' gap-' + (b.gap || 'normal') + '">' + items.map(function (c, j) {
+      c = c || {};
+      var r = c.type === 'row' ? null : build(c, b._i + '-' + j, true);
+      if (!r) return '';
+      var w = num(c.w, 100, 10, 400) / 100;
+      return '<div class="row-cell ' + r.cls + '"' + (JB.edit ? ' data-ci="' + j + '"' : '') + ' style="flex:' + w + ' 1 0"' +
+        (c.anchor ? ' id="' + esc(String(c.anchor).replace(/^#/, '')) + '"' : '') + '>' + r.bgimg + r.inner + '</div>';
+    }).join('') + '</div>';
+    inCell--;
+    return html;
+  };
+
+  JB.renderBlock = function (b, i) {
+    b = b || {};
+    var r = build(b, i, false);
+    if (!r) return '';
     var wrapCls = b.type === 'image' && b.width === 'voll' ? '' : 'wrap';
     var id = b.anchor ? ' id="' + esc(String(b.anchor).replace(/^#/, '')) + '"' : '';
-
-    return '<section class="' + cls.filter(Boolean).join(' ') + '"' + id + '>' + bgimg +
-      (wrapCls ? '<div class="wrap">' + inner + '</div>' : '<div>' + inner + '</div>') + '</section>';
+    return '<section class="blk ' + r.cls + '"' + id + '>' + r.bgimg +
+      (wrapCls ? '<div class="wrap">' + r.inner + '</div>' : '<div>' + r.inner + '</div>') + '</section>';
   };
 
   JB.render = function (blocks) {

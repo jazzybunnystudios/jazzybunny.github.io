@@ -196,6 +196,18 @@ a.announce-text:hover { text-decoration: underline; }
 .bg-accent .title-line::after { background: currentColor; }
 .align-center { text-align: center; }
 
+/* Reihe: Bausteine nebeneinander */
+.row { display: flex; gap: clamp(20px, 3vw, 40px); align-items: flex-start; }
+.row.v-mitte { align-items: center; }
+.row.v-unten { align-items: flex-end; }
+.row.gap-klein { gap: 12px; }
+.row.gap-gross { gap: clamp(32px, 5vw, 72px); }
+.row-cell { min-width: 0; position: relative; }
+.row-cell > *:not(.blk-bgimg) { position: relative; z-index: 1; }
+.row-cell.blk-hero { display: block; border: 0; padding: 32px 20px; border-radius: 18px; overflow: hidden; }
+.row-cell .w-narrow, .row-cell .w-normal { max-width: none; }
+.row-cell .split { grid-template-columns: 1fr; }
+
 /* Hintergrund als abgerundeter Kasten */
 .blk-box { border-radius: 18px; padding: clamp(22px, 4vw, 48px); }
 .blk-box.bg-soft, .blk-box.bg-sunken { border: 1px solid var(--border); }
@@ -473,4 +485,10 @@ body.maintenance-on .adminbar { display: none; }
   .cards { grid-template-columns: 1fr; }
   .stat { border-left: 0; border-top: 1px solid var(--border); }
   .stat:first-child { border-top: 0; }
+}
+
+/* Reihe auf schmalen Bildschirmen untereinander */
+@media (max-width: 760px) {
+  .row { flex-direction: column; align-items: stretch; }
+  .row-cell { flex: 1 1 auto !important; }
 }
