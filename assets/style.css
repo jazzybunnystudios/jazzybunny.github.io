@@ -195,6 +195,12 @@ a.announce-text:hover { text-decoration: underline; }
 .bg-accent .btn-primary { background: var(--accent-fg); color: var(--accent); }
 .bg-accent .title-line::after { background: currentColor; }
 .align-center { text-align: center; }
+
+/* Hintergrund als abgerundeter Kasten */
+.blk-box { border-radius: 18px; padding: clamp(22px, 4vw, 48px); }
+.blk-box.bg-soft, .blk-box.bg-sunken { border: 1px solid var(--border); }
+.figure.blk-box { padding: clamp(12px, 2vw, 22px); }
+.figure.blk-box img { border-radius: 10px; }
 .align-right { text-align: right; }
 .muted { color: var(--fg-muted); }
 

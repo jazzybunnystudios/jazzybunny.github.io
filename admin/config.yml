@@ -96,6 +96,7 @@ collections:
               - { label: Höhe, name: height, widget: select, default: normal, options: [{ label: Normal, value: normal }, { label: Groß, value: gross }, { label: Ganzer Bildschirm, value: voll }] }
               - &align { label: Ausrichtung, name: align, widget: select, default: mitte, required: false, options: [{ label: Links, value: links }, { label: Mitte, value: mitte }, { label: Rechts, value: rechts }] }
               - &bg { label: Hintergrund, name: bg, widget: select, default: standard, required: false, options: [{ label: Standard, value: standard }, { label: Abgesetzt (etwas heller), value: abgesetzt }, { label: Dunkel, value: dunkel }, { label: Akzentfarbe, value: akzent }] }
+              - &bgform { label: Hintergrund-Form, name: bgform, widget: select, default: kasten, required: false, options: [{ label: Abgerundeter Kasten, value: kasten }, { label: Ganze Breite, value: voll }] }
               - &pad { label: Abstand oben/unten, name: pad, widget: select, default: normal, required: false, options: [{ label: Keiner, value: keiner }, { label: Klein, value: klein }, { label: Normal, value: normal }, { label: Groß, value: gross }] }
               - &anchor { label: Anker (für Links auf diesen Abschnitt), name: anchor, widget: string, required: false, hint: "z. B. kontakt – dann führt der Link #kontakt hierher." }
 
@@ -114,6 +115,7 @@ collections:
               - { label: Hauptüberschrift der Seite (h1), name: level, widget: select, default: h2, options: [{ label: Nein, value: h2 }, { label: Ja, value: h1 }] }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -127,6 +129,7 @@ collections:
               - { label: Breite, name: width, widget: select, default: schmal, options: [{ label: Schmal (gut lesbar), value: schmal }, { label: Volle Breite, value: normal }] }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -144,6 +147,7 @@ collections:
               - { label: Breite, name: width, widget: select, default: normal, options: [{ label: Schmal, value: schmal }, { label: Normal, value: normal }, { label: Ganze Bildschirmbreite, value: voll }] }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -162,6 +166,7 @@ collections:
               - *body
               - *buttons
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -188,6 +193,7 @@ collections:
               - { label: Bildunterschriften anzeigen, name: captions, widget: boolean, default: true, required: false }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -215,6 +221,7 @@ collections:
               - { label: Spalten, name: cols, widget: number, value_type: int, min: 1, max: 5, default: 3 }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -239,6 +246,7 @@ collections:
               - { label: Spalten pro Reihe, name: cols, widget: number, value_type: int, min: 1, max: 4, default: 2 }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -251,6 +259,7 @@ collections:
               - *buttons
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -271,6 +280,7 @@ collections:
                   - { label: Beschriftung, name: label, widget: string }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -284,6 +294,7 @@ collections:
               - { label: Von, name: author, widget: string, required: false }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -306,6 +317,7 @@ collections:
                   - { label: Antwort, name: a, widget: markdown, buttons: [bold, italic, link, bulleted-list], editor_components: [], modes: [rich_text, raw] }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -321,6 +333,7 @@ collections:
               - { label: Breite, name: width, widget: select, default: schmal, options: [{ label: Schmal, value: schmal }, { label: Volle Breite, value: normal }] }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -343,6 +356,7 @@ collections:
                   - { label: Link (optional), name: link, widget: string, required: false, hint: "z. B. https://instagram.com/… oder whatsapp:+49…" }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -357,6 +371,7 @@ collections:
               - { label: HTML-Code, name: html, widget: code, default_language: html, output_code_only: true, allow_language_selection: false, hint: "Für Discord-Widget, Google Maps, Formulare usw. Den Einbettungs-Code der jeweiligen Seite hier einfügen." }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -373,6 +388,7 @@ collections:
               - { label: Text wenn leer, name: empty, widget: string, required: false, default: "Gerade sind keine Aufträge in Arbeit." }
               - *align
               - *bg
+              - *bgform
               - *pad
               - *anchor
 
@@ -385,6 +401,7 @@ collections:
               - { label: Größe, name: size, widget: select, default: normal, options: [{ label: Klein, value: klein }, { label: Normal, value: normal }, { label: Groß, value: gross }] }
               - { label: Linie, name: line, widget: select, default: keine, options: [{ label: Keine, value: keine }, { label: Dünn, value: duenn }, { label: Akzentstrich, value: akzent }] }
               - *bg
+              - *bgform
 
   # =================================================================
   #  EINSTELLUNGEN – gelten fuer die ganze Webseite

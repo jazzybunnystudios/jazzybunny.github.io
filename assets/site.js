@@ -28,6 +28,8 @@
    * Eintrag im Browserspeicher ab. Mit ?sperre=1 sieht man die Sperrseite.
    */
   function isAdmin() {
+    // Im Builder-Programm auf dem eigenen PC (127.0.0.1) immer die echte Seite zeigen.
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return true;
     try {
       var d = JSON.parse(store('decap-cms-user') || 'null');
       return !!(d && (d.token || d.login || d.email));
