@@ -2,7 +2,7 @@
   "accent": "#e03a45",
   "announce_link": "",
   "announce_on": false,
-  "announce_text": "",
+  "announce_text": "Test",
   "footer_about": "",
   "footer_cols": [],
   "footer_note": "",
@@ -13,9 +13,24 @@
   "maintenance_title": "Come Back Later :)",
   "nav": [
     {
-      "cta": true,
-      "label": "test",
-      "link": "https://www.nexusmods.com/profile/JazzyBunny"
+      "label": "Home",
+      "link": "start"
+    },
+    {
+      "label": "Projects",
+      "link": "projects"
+    },
+    {
+      "label": "Mods",
+      "link": "my-mods"
+    },
+    {
+      "label": "Pictures",
+      "link": "images"
+    },
+    {
+      "label": "About me",
+      "link": "about-me"
     }
   ],
   "title": "JazzyBunny Studios"

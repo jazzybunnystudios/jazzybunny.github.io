@@ -1,0 +1,28 @@
+{
+  "title": "Projects",
+  "description": "",
+  "bare": false,
+  "blocks": [
+    {
+      "type": "heading",
+      "size": "xl",
+      "font": "normal",
+      "line": true,
+      "level": "h2",
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "normal",
+      "title": "My Projects"
+    },
+    {
+      "type": "text",
+      "width": "schmal",
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "normal",
+      "body": "**Coming soon...**"
+    }
+  ]
+}

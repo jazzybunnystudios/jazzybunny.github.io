@@ -1,0 +1,84 @@
+{
+  "title": "My Mods",
+  "description": "",
+  "bare": false,
+  "blocks": [
+    {
+      "type": "heading",
+      "size": "xl",
+      "font": "normal",
+      "line": true,
+      "level": "h2",
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "normal",
+      "title": "My Mods",
+      "kicker": "",
+      "text": "Mods hosted on Nexusmods"
+    },
+    {
+      "type": "cards",
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "normal",
+      "title": "",
+      "cols": 3,
+      "items": [
+        {
+          "title": "Panties Of Appalachia",
+          "text": "**Fallout 76** \nA simply Replace for the Swimsuit",
+          "image": "/images/uploads/2218-1784652374-1029785280.png",
+          "link": "https://www.nexusmods.com/fallout76/mods/2218",
+          "linktext": "VIEW ON NEXUS MODS",
+          "tag": "ADULT"
+        },
+        {
+          "title": "Thongs of Appalachia",
+          "text": "**Fallout 76**\nThis mod replaces swimsuit with the thong",
+          "image": "/images/uploads/2018-1784662104-718295076.png",
+          "link": "https://www.nexusmods.com/fallout76/mods/2018",
+          "linktext": "VIEW ON NEXUS MODS",
+          "tag": "ADULT"
+        },
+        {
+          "title": "Maxsons Jacket",
+          "text": "**Fallout 76**\nA simple Replace for the Greaser Jacket or Bomber Jacket",
+          "image": "/images/uploads/2459-1715533547-2069859230.png",
+          "link": "https://www.nexusmods.com/fallout76/mods/2459",
+          "linktext": "VIEW ON NEXUS MODS"
+        },
+        {
+          "title": "Duchess Outfit for Players",
+          "text": "**Fallout 76**\nThis mod is a Replace for the Greaser Jacket",
+          "link": "https://www.nexusmods.com/fallout76/mods/2019",
+          "linktext": "VIEW ON NEXUS MODS",
+          "image": "/images/uploads/2019-1691585122-34365651.png"
+        },
+        {
+          "title": "New Dirty Mole Costume",
+          "text": "**Fallout 76**\nThis mod Replaces the Dirty Mole Costume with the clean one.",
+          "image": "/images/uploads/2457-1715507504-261783434.png",
+          "link": "https://www.nexusmods.com/fallout76/mods/2457",
+          "linktext": "VIEW ON NEXUS MODS"
+        },
+        {
+          "title": "Underwear Remover",
+          "text": "**ATLYSS**\nThis mod just removes underwear completely",
+          "link": "https://www.nexusmods.com/atlyss/mods/44",
+          "linktext": "VIEW ON NEXUS MODS",
+          "image": "/images/uploads/44-1796743060-327963389.png",
+          "tag": "Adult"
+        },
+        {
+          "title": "Infinit Engery",
+          "text": "**The Home County**\nThis mod makes the Energy Infinit",
+          "link": "https://www.nexusmods.com/thehomecounty/mods/1",
+          "linktext": "VIEW ON NEXUS MODS",
+          "image": "/images/uploads/1-1796516040-834091019.png"
+        }
+      ]
+    }
+  ]
+}

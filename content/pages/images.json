@@ -1,0 +1,49 @@
+{
+  "title": "Images",
+  "description": "",
+  "bare": false,
+  "blocks": [
+    {
+      "type": "heading",
+      "size": "l",
+      "font": "normal",
+      "line": true,
+      "level": "h2",
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "normal",
+      "title": "Welcome",
+      "text": "View Everything"
+    },
+    {
+      "type": "buttons",
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "klein",
+      "buttons": [
+        {
+          "label": "My Mods",
+          "link": "images",
+          "style": "akzent"
+        },
+        {
+          "label": "Gallery",
+          "link": "images",
+          "style": "akzent"
+        },
+        {
+          "label": "Projects",
+          "link": "projects",
+          "style": "akzent"
+        },
+        {
+          "label": "About Me",
+          "link": "about-me",
+          "style": "akzent"
+        }
+      ]
+    }
+  ]
+}

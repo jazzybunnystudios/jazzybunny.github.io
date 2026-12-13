@@ -4,15 +4,46 @@
   "bare": false,
   "blocks": [
     {
-      "size": 70,
-      "bg": "dunkel",
-      "align": "rechts",
-      "width": "schmal",
-      "caption": "",
-      "alt": "",
+      "type": "heading",
+      "size": "xl",
+      "font": "normal",
+      "line": true,
+      "level": "h2",
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
       "pad": "normal",
-      "type": "image",
-      "image": "/images/uploads/84a031a8-03a4-4c47-bedb-12b24d1fbf82.png"
+      "title": "wELCOME",
+      "anchor": ""
+    },
+    {
+      "type": "buttons",
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "normal",
+      "buttons": [
+        {
+          "label": "My Projects",
+          "link": "projects",
+          "style": "akzent"
+        },
+        {
+          "label": "My Mods",
+          "link": "my-mods",
+          "style": "akzent"
+        },
+        {
+          "label": "My Pictures",
+          "link": "images",
+          "style": "akzent"
+        },
+        {
+          "label": "About Me",
+          "link": "about-me",
+          "style": "akzent"
+        }
+      ]
     }
   ]
 }
