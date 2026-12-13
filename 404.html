@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Weiterleitung …</title>
+<meta name="robots" content="noindex">
+<script>
+  // Schoene Adressen: jazzybunny-studios.com/kontakt  ->  /?p=kontakt
+  (function () {
+    var name = location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html?$/i, '');
+    if (name && /^[a-z0-9_-]+$/i.test(name)) location.replace('/?p=' + encodeURIComponent(name.toLowerCase()) + location.hash);
+    else location.replace('/');
+  })();
+</script>
+</head>
+<body style="background:#08080b"></body>
+</html>

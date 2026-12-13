@@ -1,0 +1,385 @@
+/* ===================================================================
+   Bausteine -> HTML
+   Wird von der Webseite (site.js) UND von der Live-Vorschau im Admin
+   (admin/preview.js) benutzt. So sieht die Vorschau immer genau so aus
+   wie die echte Seite.
+   =================================================================== */
+(function (global) {
+  'use strict';
+
+  var JB = global.JB = global.JB || {};
+  JB.home = JB.home || 'start';
+
+  /* ---------- Hilfen ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function arr(x) { return Array.isArray(x) ? x : []; }
+  function num(x, d, min, max) {
+    var n = parseInt(x, 10);
+    if (isNaN(n)) n = d;
+    return Math.max(min, Math.min(max, n));
+  }
+  function asset(p) { return JB.asset ? JB.asset(p) : p; }
+
+  /**
+   * Macht aus dem, was im Admin bei "Link" steht, eine echte Adresse:
+   *   kontakt              -> Seite "kontakt"
+   *   #anker               -> Abschnitt auf derselben Seite
+   *   https://…            -> extern
+   *   name@mail.de         -> E-Mail
+   *   tel:+49…             -> Anruf
+   *   whatsapp:+49…        -> WhatsApp-Chat
+   */
+  function link(h) {
+    h = String(h == null ? '' : h).trim();
+    if (!h) return '';
+    if (/^whatsapp:/i.test(h)) return 'https://wa.me/' + h.replace(/^whatsapp:/i, '').replace(/[^\d]/g, '');
+    if (/^(https?:|mailto:|tel:|#|\/|\?|\.)/i.test(h)) return h;
+    if (/^www\./i.test(h)) return 'https://' + h;
+    if (/^[^\s@\/]+@[^\s@\/]+\.[a-z]{2,}$/i.test(h)) return 'mailto:' + h;
+    var slug = h.toLowerCase();
+    if (slug === JB.home) return './';
+    return '?p=' + encodeURIComponent(slug);
+  }
+  function isExternal(h) { return /^https?:/i.test(h) && h.indexOf(location.host) === -1; }
+  function aAttrs(h) {
+    var u = link(h);
+    return 'href="' + esc(u) + '"' + (isExternal(u) ? ' target="_blank" rel="noopener"' : '');
+  }
+
+  /* ---------- Kleines Markdown ---------- */
+  function inline(s) {
+    return s
+      .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (m, alt, src) {
+        return '<img src="' + esc(asset(src)) + '" alt="' + alt + '" loading="lazy">';
+      })
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, t, h) { return '<a ' + aAttrs(h.replace(/&amp;/g, '&')) + '>' + t + '</a>'; })
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+      .replace(/(^|[^\w])_([^_\n]+)_(?=[^\w]|$)/g, '$1<em>$2</em>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/ {2,}\n|\\\n/g, '<br>')
+      .replace(/\n/g, '<br>');
+  }
+  function md(src) {
+    if (!src) return '';
+    var lines = esc(String(src).replace(/\r\n?/g, '\n')).split('\n');
+    var out = [], para = [], list = null;
+    function flushP() { if (para.length) { out.push('<p>' + inline(para.join('\n')) + '</p>'); para = []; } }
+    function flushL() { if (list) { out.push('<' + list.t + '>' + list.items.map(function (i) { return '<li>' + inline(i) + '</li>'; }).join('') + '</' + list.t + '>'); list = null; } }
+    lines.forEach(function (raw) {
+      var l = raw.replace(/\s+$/, ''), m;
+      if (!l.trim()) { flushP(); flushL(); return; }
+      if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { flushP(); flushL(); var lv = Math.min(4, m[1].length + 1); out.push('<h' + lv + '>' + inline(m[2]) + '</h' + lv + '>'); return; }
+      if (/^(-{3,}|\*{3,})$/.test(l.trim())) { flushP(); flushL(); out.push('<hr>'); return; }
+      if ((m = l.match(/^&gt;\s?(.*)$/))) { flushP(); flushL(); out.push('<blockquote>' + inline(m[1]) + '</blockquote>'); return; }
+      if ((m = l.match(/^\s*[-*+]\s+(.*)$/))) { flushP(); if (!list || list.t !== 'ul') { flushL(); list = { t: 'ul', items: [] }; } list.items.push(m[1]); return; }
+      if ((m = l.match(/^\s*\d+[.)]\s+(.*)$/))) { flushP(); if (!list || list.t !== 'ol') { flushL(); list = { t: 'ol', items: [] }; } list.items.push(m[1]); return; }
+      flushL(); para.push(l);
+    });
+    flushP(); flushL();
+    return out.join('');
+  }
+
+  /* ---------- Gemeinsame Teile ---------- */
+  function buttons(list) {
+    list = arr(list).filter(function (b) { return b && b.label; });
+    if (!list.length) return '';
+    return '<div class="btn-row">' + list.map(function (b) {
+      var style = { hell: 'btn-light', rahmen: 'btn-ghost', whatsapp: 'btn-wa' }[b.style] || 'btn-primary';
+      return '<a class="btn ' + style + '" ' + aAttrs(b.link || '#') + '>' + esc(b.label) + '</a>';
+    }).join('') + '</div>';
+  }
+
+  // Optionale Ueberschrift ueber Galerie, Karten, FAQ usw.
+  function head(b) {
+    if (!b.title && !b.kicker && !b.intro) return '';
+    var s = '<div class="blk-head" style="margin-bottom:36px">';
+    if (b.kicker) s += '<span class="kicker">' + esc(b.kicker) + '</span>';
+    if (b.title) s += '<h2 class="h-section size-m title-line">' + esc(b.title) + '</h2>';
+    if (b.intro) s += '<div class="rich muted" style="margin-top:16px">' + md(b.intro) + '</div>';
+    return s + '</div>';
+  }
+
+  function videoEmbed(url) {
+    url = String(url || '').trim();
+    var m;
+    if ((m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/))) {
+      return '<iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" title="Video"></iframe>';
+    }
+    if ((m = url.match(/vimeo\.com\/(\d+)/))) {
+      return '<iframe src="https://player.vimeo.com/video/' + m[1] + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="Video"></iframe>';
+    }
+    if (url) return '<video src="' + esc(asset(url)) + '" controls playsinline preload="metadata"></video>';
+    return '';
+  }
+
+  /* ---------- Die Bausteine ---------- */
+  var R = {};
+
+  R.hero = function (b) {
+    var s = '';
+    if (b.logo && JB.logo) s += '<img class="hero-logo" src="' + esc(asset(JB.logo)) + '" alt="' + esc(JB.title || '') + '">';
+    if (b.kicker) s += '<span class="kicker">' + esc(b.kicker) + '</span>';
+    if (b.title) s += '<h1 class="h-display">' + esc(b.title) + '</h1>';
+    if (b.text) s += '<p class="hero-sub">' + esc(b.text) + '</p>';
+    return s + buttons(b.buttons);
+  };
+
+  R.heading = function (b) {
+    var tag = b.level === 'h1' ? 'h1' : 'h2';
+    var cls = (b.font === 'display' ? 'h-display ' : 'h-section ') + 'size-' + (b.size || 'm') + (b.line === false ? '' : ' title-line');
+    var s = '';
+    if (b.kicker) s += '<span class="kicker">' + esc(b.kicker) + '</span>';
+    if (b.title) s += '<' + tag + ' class="' + cls + '">' + esc(b.title) + '</' + tag + '>';
+    if (b.text) s += '<div class="rich muted" style="margin-top:14px">' + md(b.text) + '</div>';
+    return s;
+  };
+
+  R.text = function (b) {
+    return '<div class="rich ' + (b.width === 'normal' ? 'w-normal' : 'w-narrow') + '">' + md(b.body) + '</div>';
+  };
+
+  R.image = function (b) {
+    if (!b.image) return '';
+    var img = '<img src="' + esc(asset(b.image)) + '" alt="' + esc(b.alt || '') + '" loading="lazy">';
+    if (b.link) img = '<a ' + aAttrs(b.link) + '>' + img + '</a>';
+    var w = { schmal: 'w-narrow', voll: 'full' }[b.width] || 'w-normal';
+    return '<figure class="figure ' + w + '">' + img +
+      (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
+  };
+
+  R.split = function (b) {
+    var media = b.image ? '<div class="split-media"><img src="' + esc(asset(b.image)) + '" alt="' + esc(b.alt || '') + '" loading="lazy"></div>' : '<div class="split-media"></div>';
+    var txt = '<div class="split-text">' +
+      (b.kicker ? '<span class="kicker">' + esc(b.kicker) + '</span>' : '') +
+      (b.title ? '<h2 class="h-section size-m title-line">' + esc(b.title) + '</h2>' : '') +
+      '<div class="rich muted" style="margin-top:18px">' + md(b.body) + '</div>' +
+      buttons(b.buttons) + '</div>';
+    return '<div class="split ' + (b.side === 'rechts' ? 'img-right' : '') + '">' + media + txt + '</div>';
+  };
+
+  R.gallery = function (b) {
+    var cols = num(b.cols, 3, 1, 6);
+    var ratio = { quadrat: '1 / 1', quer: '4 / 3', hoch: '3 / 4', breit: '16 / 9' }[b.ratio];
+    var items = arr(b.images).filter(function (i) { return i && i.image; });
+    return head(b) + '<div class="gallery' + (ratio ? '' : ' ratio-frei') + '" style="--cols:' + cols + (ratio ? ';--ratio:' + ratio : '') + '" data-lightbox>' +
+      items.map(function (i) {
+        return '<figure><button type="button" data-src="' + esc(asset(i.image)) + '" data-caption="' + esc(i.caption || '') + '">' +
+          '<img src="' + esc(asset(i.image)) + '" alt="' + esc(i.caption || '') + '" loading="lazy"></button>' +
+          (i.caption && b.captions !== false ? '<figcaption>' + esc(i.caption) + '</figcaption>' : '') + '</figure>';
+      }).join('') + '</div>';
+  };
+
+  R.cards = function (b) {
+    var cols = num(b.cols, 3, 1, 5);
+    return head(b) + '<div class="cards" style="--cols:' + cols + '">' + arr(b.items).map(function (c) {
+      c = c || {};
+      var inner = (c.image ? '<div class="card-img"><img src="' + esc(asset(c.image)) + '" alt="" loading="lazy"></div>' : '') +
+        '<div class="card-body">' +
+        (c.tag ? '<span class="card-tag">' + esc(c.tag) + '</span>' : '') +
+        (c.title ? '<h3>' + esc(c.title) + '</h3>' : '') +
+        (c.text ? '<div class="rich">' + md(c.text) + '</div>' : '') +
+        (c.link ? '<div class="card-more">' + esc(c.linktext || 'Mehr erfahren') + ' &rarr;</div>' : '') +
+        '</div>';
+      return c.link ? '<a class="card" ' + aAttrs(c.link) + '>' + inner + '</a>' : '<div class="card">' + inner + '</div>';
+    }).join('') + '</div>';
+  };
+
+  R.columns = function (b) {
+    var items = arr(b.items);
+    var cols = num(b.cols, items.length || 2, 1, 4);
+    return head(b) + '<div class="columns" style="--cols:' + cols + '">' + items.map(function (c) {
+      c = c || {};
+      return '<div>' + (c.title ? '<h3>' + esc(c.title) + '</h3>' : '') + '<div class="rich muted">' + md(c.body) + '</div>' + buttons(c.buttons) + '</div>';
+    }).join('') + '</div>';
+  };
+
+  R.buttons = function (b) { return head(b) + buttons(b.buttons); };
+
+  R.stats = function (b) {
+    return head(b) + '<div class="stats">' + arr(b.items).map(function (i) {
+      i = i || {};
+      return '<div class="stat"><b>' + esc(i.value) + '</b><span>' + esc(i.label) + '</span></div>';
+    }).join('') + '</div>';
+  };
+
+  R.quote = function (b) {
+    return '<blockquote class="quote w-narrow"><p>' + esc(b.text) + '</p>' +
+      (b.author ? '<cite>' + esc(b.author) + '</cite>' : '') + '</blockquote>';
+  };
+
+  R.faq = function (b) {
+    return '<div class="w-narrow">' + head(b) + '<div class="faq">' + arr(b.items).map(function (i) {
+      i = i || {};
+      return '<details><summary>' + esc(i.q) + '</summary><div class="rich">' + md(i.a) + '</div></details>';
+    }).join('') + '</div></div>';
+  };
+
+  R.video = function (b) {
+    var v = videoEmbed(b.url);
+    return head(b) + (v ? '<div class="video ' + (b.width === 'normal' ? 'w-normal' : 'w-narrow') + '">' + v + '</div>' : '');
+  };
+
+  // Freies HTML – z. B. Discord-Widget, Karte, Formular-Code.
+  R.embed = function (b) { return head(b) + '<div class="embed">' + (b.html || '') + '</div>'; };
+
+  R.contact = function (b) {
+    return head(b) + '<div class="contact">' + arr(b.items).map(function (i) {
+      i = i || {};
+      var ziel = i.link || i.value;
+      if (/^\+?[\d\s\/()-]{6,}$/.test(String(ziel || '')) && !i.link) ziel = 'tel:' + String(ziel).replace(/[^\d+]/g, '');
+      return '<a ' + aAttrs(ziel) + '><small>' + esc(i.label) + '</small><span>' + esc(i.value) + '</span></a>';
+    }).join('') + '</div>';
+  };
+
+  R.spacer = function (b) {
+    if (b.line === 'duenn') return '<hr class="divider">';
+    if (b.line === 'akzent') return '<hr class="divider accent">';
+    return '';
+  };
+
+  R.queue = function (b) {
+    return '<div class="w-narrow">' + head(b) +
+      (b.search === false ? '' : '<div class="queue-search"><label class="visually-hidden" for="q-' + (b._i || 0) + '">Auftrag suchen</label><input type="search" id="q-' + (b._i || 0) + '" placeholder="Auftragsnummer oder Produkt …" autocomplete="off"></div>') +
+      '<div data-queue data-empty="' + esc(b.empty || 'Gerade sind keine Aufträge in Arbeit.') + '"><p class="muted">Wird geladen …</p></div></div>';
+  };
+
+  /* ---------- Zusammensetzen ---------- */
+  var SPACING = { keiner: 'pad-none', klein: 'pad-s', gross: 'pad-l' };
+  var BG = { abgesetzt: 'bg-soft', dunkel: 'bg-sunken', akzent: 'bg-accent' };
+  var ALIGN = { mitte: 'align-center', rechts: 'align-right' };
+
+  JB.renderBlock = function (b, i) {
+    b = b || {};
+    var fn = R[b.type];
+    if (!fn) return '';
+    b._i = i;
+    var inner;
+    try { inner = fn(b); } catch (e) { console.error('Baustein', b.type, e); inner = ''; }
+
+    var cls = ['blk', 'blk-' + b.type, SPACING[b.pad] || '', BG[b.bg] || '', ALIGN[b.align] || ''];
+    if (b.type === 'hero') cls.push('hero-h-' + (b.height || 'normal'));
+    if (b.type === 'spacer') cls.push({ klein: 'pad-s', gross: 'pad-l' }[b.size] || '');
+
+    var bgimg = '';
+    if (b.bgimage || (b.type === 'hero' && b.image)) {
+      var src = b.bgimage || b.image;
+      var shade = num(b.shade, 75, 0, 100);
+      cls.push('has-bgimg');
+      bgimg = '<div class="blk-bgimg" style="background-image:url(\'' + esc(asset(src)) + '\');--shade:' + shade + '%"></div>';
+    }
+    var wrapCls = b.type === 'image' && b.width === 'voll' ? '' : 'wrap';
+    var id = b.anchor ? ' id="' + esc(String(b.anchor).replace(/^#/, '')) + '"' : '';
+
+    return '<section class="' + cls.filter(Boolean).join(' ') + '"' + id + '>' + bgimg +
+      (wrapCls ? '<div class="wrap">' + inner + '</div>' : '<div>' + inner + '</div>') + '</section>';
+  };
+
+  JB.render = function (blocks) {
+    return arr(blocks).map(JB.renderBlock).join('');
+  };
+
+  /* ---------- Leben einhauchen (Bildvergroesserung, Warteschlange) ---------- */
+  JB.enhance = function (root, doc) {
+    doc = doc || document;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-lightbox]'), function (g) { lightbox(g, doc); });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-queue]'), function (q) { queue(q); });
+  };
+
+  function lightbox(gallery, doc) {
+    var btns = Array.prototype.slice.call(gallery.querySelectorAll('button[data-src]'));
+    btns.forEach(function (btn, idx) {
+      btn.addEventListener('click', function () { open(idx); });
+    });
+    function open(idx) {
+      var box = doc.getElementById('jb-lightbox');
+      if (!box) {
+        box = doc.createElement('div');
+        box.id = 'jb-lightbox';
+        box.className = 'lightbox';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-modal', 'true');
+        box.innerHTML = '<button type="button" class="icon-btn lb-close" aria-label="Schließen">&times;</button>' +
+          '<button type="button" class="icon-btn lb-prev" aria-label="Vorheriges Bild">&lsaquo;</button>' +
+          '<img alt=""><button type="button" class="icon-btn lb-next" aria-label="Nächstes Bild">&rsaquo;</button><p></p>';
+        doc.body.appendChild(box);
+      }
+      var cur = idx;
+      function show() {
+        var b = btns[cur];
+        box.querySelector('img').src = b.dataset.src;
+        box.querySelector('img').alt = b.dataset.caption || '';
+        box.querySelector('p').textContent = b.dataset.caption || '';
+        box.querySelector('.lb-prev').hidden = box.querySelector('.lb-next').hidden = btns.length < 2;
+      }
+      function step(d) { cur = (cur + d + btns.length) % btns.length; show(); }
+      function close() { box.hidden = true; doc.removeEventListener('keydown', key); }
+      function key(e) {
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') step(-1);
+        else if (e.key === 'ArrowRight') step(1);
+      }
+      box.querySelector('.lb-close').onclick = close;
+      box.querySelector('.lb-prev').onclick = function () { step(-1); };
+      box.querySelector('.lb-next').onclick = function () { step(1); };
+      box.onclick = function (e) { if (e.target === box) close(); };
+      doc.addEventListener('keydown', key);
+      show();
+      box.hidden = false;
+      box.querySelector('.lb-close').focus();
+    }
+  }
+
+  // Liest content/queue.json, die die Auftrags-Software automatisch hochlaedt.
+  function queue(box) {
+    fetch((JB.base || '') + 'content/queue.json?t=' + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (q) {
+        var stages = arr(q.stages).filter(function (s) { return arr(s.orders).length; });
+        var html = '';
+        if (q.updatedAt) {
+          var d = new Date(q.updatedAt);
+          if (!isNaN(d)) html += '<p class="queue-meta">Zuletzt aktualisiert: ' + d.toLocaleDateString('de-DE') + ' um ' +
+            d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr</p>';
+        }
+        if (!stages.length) { box.innerHTML = html + '<p class="muted">' + esc(box.dataset.empty) + '</p>'; return; }
+        stages.forEach(function (st, n) {
+          html += '<section class="queue-stage"><div class="queue-stage-head"><span class="queue-num">' + ('0' + (n + 1)).slice(-2) + '</span>' +
+            '<h3>' + esc(st.label || st.id) + '</h3><span class="queue-count">' + st.orders.length + '</span></div>';
+          st.orders.forEach(function (o) {
+            var items = arr(o.items);
+            var first = items[0] || {};
+            var titles = items.map(function (it) { return (it.qty > 1 ? it.qty + '× ' : '') + (it.title || ''); }).join(', ');
+            var search = [o.code, titles, items.map(function (it) { return it.productId; }).join(' ')].join(' ').toLowerCase();
+            html += '<div class="queue-order" data-search="' + esc(search) + '">' +
+              (first.image && !first.nsfw ? '<img src="' + esc(asset(first.image)) + '" alt="" loading="lazy">' : '<img alt="">') +
+              '<span class="q-title">' + esc(titles) + '</span><code>' + esc(o.code) + '</code></div>';
+          });
+          html += '</section>';
+        });
+        box.innerHTML = html;
+
+        var input = box.parentNode.querySelector('.queue-search input');
+        if (input) input.addEventListener('input', function () {
+          var t = input.value.trim().toLowerCase();
+          Array.prototype.forEach.call(box.querySelectorAll('.queue-order'), function (row) {
+            var hit = t && row.dataset.search.indexOf(t) !== -1;
+            row.classList.toggle('hit', !!hit);
+            row.hidden = !!t && !hit;
+          });
+          Array.prototype.forEach.call(box.querySelectorAll('.queue-stage'), function (sec) {
+            sec.hidden = !!t && !sec.querySelector('.queue-order:not([hidden])');
+          });
+        });
+      })
+      .catch(function () { box.innerHTML = '<p class="muted">Die Warteschlange konnte gerade nicht geladen werden.</p>'; });
+  }
+
+  JB.md = md;
+  JB.link = link;
+  JB.esc = esc;
+})(window);

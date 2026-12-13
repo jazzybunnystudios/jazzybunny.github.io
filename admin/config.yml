@@ -1,8 +1,8 @@
 # ===================================================================
-#  Decap CMS – Konfiguration für JazzyBunny Studios
+#  JazzyBunny Studios – Website-Builder (Decap CMS)
 #
-#  WICHTIG: Nach jeder Änderung an dieser Datei die Versionsnummer in
-#  admin/index.html hochzählen (config.yml?v=5 -> ?v=6). Sonst arbeitet
+#  WICHTIG: Nach jeder Aenderung an dieser Datei die Versionsnummer in
+#  admin/index.html hochzaehlen (config.yml?v=30 -> ?v=31). Sonst arbeitet
 #  der Browser bis zu zehn Minuten mit der alten Fassung weiter.
 # ===================================================================
 
@@ -12,550 +12,378 @@ backend:
   branch: main
   base_url: https://decap-oauth.jazzybunny.workers.dev
   auth_endpoint: auth
+  commit_messages:
+    create: "Seite angelegt: {{slug}}"
+    update: "Seite geändert: {{slug}}"
+    delete: "Seite gelöscht: {{slug}}"
+    uploadMedia: "Bild hochgeladen: {{path}}"
+    deleteMedia: "Bild gelöscht: {{path}}"
 
-# Lokales Testen: `npx decap-server` starten, dann localhost öffnen.
-# Auf der Live-Seite wird diese Einstellung ignoriert.
+# Lokales Testen: `npx decap-server` starten, dann localhost/admin oeffnen.
 local_backend: true
 
 locale: de
-
 media_folder: "images/uploads"
 public_folder: "/images/uploads"
-
 site_url: https://jazzybunny-studios.com
 display_url: https://jazzybunny-studios.com
-show_preview_links: false
+
+# Seitennamen ohne Umlaute: "Über uns" -> "uber-uns"
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
 
 collections:
   # =================================================================
-  #  1. Objekte
+  #  SEITEN – jede Seite ist eine Liste von Bausteinen
   # =================================================================
-  - name: gallery
-    label: Galerie
-    label_singular: Galerie
-    delete: false
+  - name: pages
+    label: Seiten
+    label_singular: Seite
+    description: >-
+      Jede Seite besteht aus Bausteinen, die du frei hinzufügst, per Drag & Drop
+      sortierst und rechts live siehst. Die Adresse der Seite ergibt sich aus dem
+      Titel beim ersten Speichern (z. B. "Über uns" → jazzybunny-studios.com/?p=uber-uns).
+      Die Startseite heißt "start".
+    folder: content/pages
+    format: json
+    extension: json
+    create: true
+    delete: true
+    slug: "{{title}}"
+    identifier_field: title
+    summary: "{{title}}  ·  /?p={{slug}}"
+    sortable_fields: [title]
     editor:
-      preview: false
-    files:
-      - name: items
-        label: Objekte
-        file: content/gallery.json
-        format: json
-        description: >-
-          Deine Objekte. Per Drag & Drop sortierbar – die Reihenfolge hier ist
-          auch die Reihenfolge auf der Webseite.
-        fields:
-          - label: Objekte
-            name: items
-            widget: list
-            label_singular: Objekt
-            collapsed: true
-            summary: "{{fields.title}}  ·  {{fields.category}}"
+      preview: true
+    fields:
+      - { label: Seitentitel, name: title, widget: string, hint: "Steht im Browser-Tab. Beim ersten Speichern wird daraus auch die Adresse der Seite." }
+      - { label: Beschreibung für Google, name: description, widget: text, required: false, hint: "Ein, zwei Sätze. Wird nicht auf der Seite angezeigt." }
+      - { label: Ohne Kopf- und Fußzeile, name: bare, widget: boolean, default: false, required: false, hint: "Für Landingpages: Menü und Fußzeile werden ausgeblendet." }
+      - label: Bausteine
+        name: blocks
+        widget: list
+        label_singular: Baustein
+        collapsed: true
+        required: false
+        add_to_top: false
+        types:
+          # ---------------------------------------------------------
+          - label: "Bühne (großer Kopfbereich)"
+            name: hero
+            widget: object
+            summary: "Bühne · {{fields.title}}"
             fields:
-              - label: Hauptbild
-                name: image
-                widget: image
-                hint: Wird als Vorschaubild in der Galerie angezeigt. Hochformat wirkt am besten.
-
-              - label: Titel
-                name: title
-                widget: string
-
-              - label: Produkt-ID
-                name: product_id
-                widget: string
-                required: false
-                hint: >-
-                  Deine eigene Nummer oder Kennung, z. B. "JB-042" oder
-                  "VASE-01". Erscheint in der Detailansicht bei den Angaben
-                  und lässt sich über die Suche finden. Leer lassen = wird
-                  nicht angezeigt.
-
-              - label: Kategorie
-                name: category
-                widget: string
-                required: false
-                hint: >-
-                  z. B. "Figuren", "Deko", "Ersatzteile". Aus den Kategorien
-                  entstehen automatisch die Filter-Knöpfe und die
-                  Kategorie-Kacheln auf der Startseite.
-
-              - label: Unterkategorie
-                name: subcategory
-                widget: string
-                required: false
-                hint: >-
-                  Feinere Einteilung innerhalb der Kategorie, z. B. "Gold",
-                  "Bemalt" oder "Groß". Auf der Produktseite erscheint daraus
-                  ein eigener Filter unter den Kategorien – und zwar immer nur
-                  mit den Unterkategorien, die es in der gewählten Kategorie
-                  auch gibt. Leer lassen = keine.
-
-              - label: NSFW
-                name: nsfw
-                widget: boolean
-                default: false
-                required: false
-                hint: >-
-                  An = Bild wird unscharf angezeigt, mit NSFW-Kennzeichen
-                  neben dem Titel. Besucher decken es selbst auf.
-
-              - label: Neu
-                name: is_new
-                widget: boolean
-                default: false
-                required: false
-                hint: >-
-                  An = grünes Schild "Neu" oben links auf dem Bild und in der
-                  Detailansicht. Einfach wieder ausschalten, wenn das Objekt
-                  nicht mehr neu ist.
-
-              - label: Limited Edition
-                name: is_limited
-                widget: boolean
-                default: false
-                required: false
-                hint: An = goldenes Schild "Limited Edition" auf dem Bild.
-
-              - label: Sale
-                name: sale
-                widget: boolean
-                default: false
-                required: false
-                hint: >-
-                  An = roter Rabatt-Aufkleber, und der Preis wird automatisch
-                  heruntergerechnet. Dafür muss unten der Prozentsatz stehen
-                  und beim Preis-Hinweis eine Zahl vorkommen.
-
-              - label: Rabatt in Prozent
-                name: sale_percent
-                widget: number
-                required: false
-                value_type: int
-                min: 1
-                max: 99
-                hint: >-
-                  Nur mit eingeschaltetem Sale wirksam. Beispiel: 20 macht aus
-                  "ab 24 EUR" ein durchgestrichenes "ab 24 EUR" und daneben
-                  "ab 19,20 EUR". Auf dem Bild steht dann "-20 %".
-
-              - label: Highlight auf der Startseite
-                name: featured
-                widget: boolean
-                default: false
-                required: false
-                hint: An = erscheint zusätzlich oben im Abschnitt "Highlights".
-
-              - label: Aufkleber
-                name: badge
-                widget: select
-                required: false
-                options:
-                  - Bestseller
-                  - Einzelstück
-                  - Auf Anfrage
-                  - Nicht verfügbar
-                hint: >-
-                  Zusätzliches Schild in gedeckter Farbe. Leer lassen = keins.
-                  Lässt sich mit den Schaltern oben kombinieren.
-
-              - label: Beschreibung
-                name: description
-                widget: text
-                required: false
-
-              # --- Angaben für die Detailansicht ---
-              - label: Material
-                name: material
-                widget: string
-                required: false
-                hint: 'z. B. "PLA", "PETG", "Resin"'
-
-              - label: Maße
-                name: size
-                widget: string
-                required: false
-                hint: 'z. B. "12 × 8 × 20 cm"'
-
-              - label: Farben
-                name: colors
-                widget: string
-                required: false
-                hint: 'z. B. "Schwarz, Rot, Weiß" – frei wählbar'
-
-              - label: Druckzeit
-                name: print_time
-                widget: string
-                required: false
-                hint: 'z. B. "ca. 14 Stunden"'
-
-              - label: Verfügbarkeit
-                name: status
-                widget: string
-                required: false
-                hint: 'z. B. "Auf Lager", "Fertigung 3–5 Tage", "Nur auf Bestellung"'
-
-              - label: Preis
-                name: price_note
-                widget: string
-                required: false
-                hint: >-
-                  Am einfachsten nur die Zahl: aus "24" wird "24 €", aus
-                  "1200,50" wird "1.200,50 €". Du kannst aber auch frei
-                  schreiben – "ab 25 €" oder "Preis auf Anfrage" bleiben
-                  genau so stehen. Es gibt keinen Warenkorb, Bestellungen
-                  laufen über den Kontakt.
-
-              - label: Weitere Bilder
-                name: gallery
+              - { label: Logo anzeigen, name: logo, widget: boolean, default: false, required: false, hint: "Zeigt eure Wortmarke groß über der Überschrift." }
+              - { label: Kleine Zeile darüber, name: kicker, widget: string, required: false }
+              - { label: Überschrift, name: title, widget: string, required: false, hint: "Gotham-Schrift: am besten nur Buchstaben, keine Umlaute/Ziffern." }
+              - { label: Text, name: text, widget: text, required: false }
+              - &buttons
+                label: Knöpfe
+                name: buttons
                 widget: list
                 required: false
                 collapsed: true
-                summary: Zusatzbild
+                summary: "{{fields.label}} → {{fields.link}}"
                 fields:
-                  - label: Bild
-                    name: image
-                    widget: image
+                  - { label: Beschriftung, name: label, widget: string }
+                  - { label: Link, name: link, widget: string, hint: "Seitenname (z. B. kontakt), #abschnitt, https://…, E-Mail-Adresse, tel:+49… oder whatsapp:+49…" }
+                  - { label: Stil, name: style, widget: select, default: akzent, options: [{ label: Akzentfarbe, value: akzent }, { label: Hell, value: hell }, { label: Nur Rahmen, value: rahmen }, { label: WhatsApp-Grün, value: whatsapp }] }
+              - { label: Hintergrundbild, name: image, widget: image, required: false }
+              - &shade { label: Abdunkelung des Bildes (%), name: shade, widget: number, value_type: int, min: 0, max: 100, default: 75, required: false }
+              - { label: Höhe, name: height, widget: select, default: normal, options: [{ label: Normal, value: normal }, { label: Groß, value: gross }, { label: Ganzer Bildschirm, value: voll }] }
+              - &align { label: Ausrichtung, name: align, widget: select, default: mitte, required: false, options: [{ label: Links, value: links }, { label: Mitte, value: mitte }, { label: Rechts, value: rechts }] }
+              - &bg { label: Hintergrund, name: bg, widget: select, default: standard, required: false, options: [{ label: Standard, value: standard }, { label: Abgesetzt (etwas heller), value: abgesetzt }, { label: Dunkel, value: dunkel }, { label: Akzentfarbe, value: akzent }] }
+              - &pad { label: Abstand oben/unten, name: pad, widget: select, default: normal, required: false, options: [{ label: Keiner, value: keiner }, { label: Klein, value: klein }, { label: Normal, value: normal }, { label: Groß, value: gross }] }
+              - &anchor { label: Anker (für Links auf diesen Abschnitt), name: anchor, widget: string, required: false, hint: "z. B. kontakt – dann führt der Link #kontakt hierher." }
 
-  # =================================================================
-  #  2. Startseite
-  # =================================================================
-  - name: home
-    label: Startseite
-    delete: false
-    editor:
-      preview: false
-    files:
-      - name: page
-        label: Aufbau der Startseite
-        file: content/home.json
-        format: json
-        description: Bühne, Abschnittsüberschriften, Kennzahlen und FAQ.
-        fields:
-          # --- Bühne ---
-          - label: Hintergrundbild der Bühne
-            name: hero_image
-            widget: image
-            required: false
-            hint: >-
-              Großes Bild hinter dem Logo ganz oben. Wird automatisch
-              abgedunkelt, damit Schrift lesbar bleibt. Leer lassen = schlicht.
-
+          # ---------------------------------------------------------
           - label: Überschrift
-            name: hero_title
-            widget: string
-            required: false
-            hint: >-
-              Die große Schlagzeile auf der Bühne. Leer lassen übernimmt den
-              Seitentitel aus den Einstellungen.
-
-          - label: Unterzeile
-            name: hero_subtitle
-            widget: text
-            required: false
-            hint: Leer lassen übernimmt den Text aus Einstellungen → "Über dich".
-
-          - label: Knopf-Beschriftung
-            name: hero_cta_text
-            widget: string
-            required: false
-            default: Zur Galerie
-
-          - label: Knopf-Ziel
-            name: hero_cta_link
-            widget: string
-            required: false
-            default: "#katalog"
-            hint: '"#katalog", "#kontakt" oder eine volle Adresse.'
-
-          # --- Kennzahlen ---
-          - label: Kennzahlen-Streifen
-            name: stats
-            widget: list
-            required: false
-            collapsed: true
-            label_singular: Kennzahl
-            summary: "{{fields.value}} – {{fields.label}}"
-            hint: >-
-              Schmaler Balken unter der Bühne, z. B. "120 · Objekte gedruckt".
-              Leer lassen blendet ihn aus.
+            name: heading
+            widget: object
+            summary: "Überschrift · {{fields.title}}"
             fields:
-              - label: Zahl
-                name: value
-                widget: string
-              - label: Beschriftung
-                name: label
-                widget: string
+              - { label: Kleine Zeile darüber, name: kicker, widget: string, required: false }
+              - { label: Überschrift, name: title, widget: string, required: false }
+              - { label: Text darunter, name: text, widget: markdown, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], modes: [rich_text, raw] }
+              - { label: Größe, name: size, widget: select, default: m, options: [{ label: Klein, value: s }, { label: Mittel, value: m }, { label: Groß, value: l }, { label: Riesig, value: xl }] }
+              - { label: Schrift, name: font, widget: select, default: normal, options: [{ label: Fett (Standard), value: normal }, { label: Gotham (Logo-Schrift), value: display }] }
+              - { label: Akzentstrich darunter, name: line, widget: boolean, default: true, required: false }
+              - { label: Hauptüberschrift der Seite (h1), name: level, widget: select, default: h2, options: [{ label: Nein, value: h2 }, { label: Ja, value: h1 }] }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
 
-          # --- Überschriften ---
-          - label: Überschrift "Kategorien"
-            name: cat_title
-            widget: string
-            required: false
-            default: Kategorien
-
-          - label: Überschrift "Neu eingetroffen"
-            name: new_title
-            widget: string
-            required: false
-            default: Neu eingetroffen
-            hint: >-
-              Reihe mit allen Objekten, bei denen der Schalter "Neu" an ist.
-              Gibt es keine, verschwindet der ganze Abschnitt.
-
-          - label: Überschrift "Highlights"
-            name: featured_title
-            widget: string
-            required: false
-            default: Highlights
-            hint: Reihe mit den Objekten, bei denen "Highlight auf der Startseite" an ist.
-
-          - label: Überschrift "Bestseller"
-            name: bestseller_title
-            widget: string
-            required: false
-            default: Bestseller
-            hint: Reihe mit allen Objekten, die den Aufkleber "Bestseller" tragen.
-
-          - label: Überschrift "Limited Edition"
-            name: limited_title
-            widget: string
-            required: false
-            default: Limited Edition
-            hint: Reihe mit allen Objekten, bei denen "Limited Edition" an ist.
-
-          - label: Überschrift Produktseite
-            name: shop_title
-            widget: string
-            required: false
-            default: Alle Produkte
-            hint: >-
-              Titel der Unterseite mit dem kompletten Sortiment – und zugleich
-              die Überschrift des Wegweisers unten auf der Startseite.
-
-          - label: Text des Wegweisers
-            name: shop_text
-            widget: text
-            required: false
-            hint: Kurzer Satz unter "Alle Produkte" am Ende der Startseite.
-
-          # --- FAQ ---
-          - label: Überschrift "FAQ"
-            name: faq_title
-            widget: string
-            required: false
-            default: Häufige Fragen
-
-          - label: Häufige Fragen
-            name: faq
-            widget: list
-            required: false
-            collapsed: true
-            label_singular: Frage
-            summary: "{{fields.question}}"
-            hint: Leer lassen blendet den ganzen FAQ-Abschnitt aus.
+          # ---------------------------------------------------------
+          - label: Text
+            name: text
+            widget: object
+            summary: "Text · {{fields.body | truncate(60)}}"
             fields:
-              - label: Frage
-                name: question
-                widget: string
-              - label: Antwort
-                name: answer
-                widget: text
+              - &body { label: Text, name: body, widget: markdown, required: false, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list], editor_components: [image], modes: [rich_text, raw] }
+              - { label: Breite, name: width, widget: select, default: schmal, options: [{ label: Schmal (gut lesbar), value: schmal }, { label: Volle Breite, value: normal }] }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
 
-          # --- Kontaktabschnitt ---
-          - label: Überschrift "Kontakt"
-            name: contact_title
-            widget: string
-            required: false
-            default: Kontakt
-
-          - label: Text im Kontaktabschnitt
-            name: contact_text
-            widget: text
-            required: false
-
-  # =================================================================
-  #  3. Über uns
-  # =================================================================
-  - name: about
-    label: Über uns
-    delete: false
-    editor:
-      preview: false
-    files:
-      - name: page
-        label: Seite "Über uns"
-        file: content/about.json
-        format: json
-        description: >-
-          Die Unterseite ueber-uns.html. Alle Felder sind freiwillig – was du
-          leer lässt, erscheint auf der Seite gar nicht erst.
-        fields:
-          - label: Überschrift
-            name: title
-            widget: string
-            required: false
-            default: Über uns
-
-          - label: Einleitung
-            name: intro
-            widget: text
-            required: false
-            hint: Kurzer Absatz direkt unter der Überschrift.
-
-          - label: Großes Bild
+          # ---------------------------------------------------------
+          - label: Bild
             name: image
-            widget: image
-            required: false
-            hint: >-
-              Breites Bild unter der Einleitung, z. B. dein Arbeitsplatz oder
-              eine Auswahl deiner Objekte. Querformat wirkt am besten.
-
-          - label: Zahlen
-            name: facts
-            widget: list
-            required: false
-            collapsed: true
-            label_singular: Zahl
-            summary: "{{fields.value}} – {{fields.label}}"
-            hint: >-
-              Schmaler Balken, z. B. "5 Jahre · Erfahrung". Leer lassen
-              blendet ihn aus.
+            widget: object
+            summary: "Bild · {{fields.caption}}"
             fields:
-              - label: Zahl
-                name: value
-                widget: string
-              - label: Beschriftung
-                name: label
-                widget: string
+              - { label: Bild, name: image, widget: image }
+              - { label: Beschreibung (für Blinde/Google), name: alt, widget: string, required: false }
+              - { label: Bildunterschrift, name: caption, widget: string, required: false }
+              - { label: Link beim Anklicken, name: link, widget: string, required: false }
+              - { label: Breite, name: width, widget: select, default: normal, options: [{ label: Schmal, value: schmal }, { label: Normal, value: normal }, { label: Ganze Bildschirmbreite, value: voll }] }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
 
-          - label: Abschnitte
-            name: sections
-            widget: list
-            required: false
-            collapsed: true
-            label_singular: Abschnitt
-            summary: "{{fields.title}}"
-            hint: >-
-              Der eigentliche Text der Seite, in Blöcken. Jeder Block kann ein
-              Bild haben – die Bilder wechseln dann automatisch die Seite,
-              einmal links, einmal rechts. Blöcke ohne Bild laufen über die
-              volle Breite. Du kannst beliebig viele anlegen und per
-              Drag & Drop sortieren.
+          # ---------------------------------------------------------
+          - label: Bild + Text nebeneinander
+            name: split
+            widget: object
+            summary: "Bild + Text · {{fields.title}}"
             fields:
-              - label: Überschrift
-                name: title
-                widget: string
-                required: false
-              - label: Text
-                name: text
-                widget: text
-                required: false
-              - label: Bild
-                name: image
-                widget: image
-                required: false
+              - { label: Bild, name: image, widget: image, required: false }
+              - { label: Bild-Beschreibung, name: alt, widget: string, required: false }
+              - { label: Bild-Seite, name: side, widget: select, default: links, options: [{ label: Links, value: links }, { label: Rechts, value: rechts }] }
+              - { label: Kleine Zeile darüber, name: kicker, widget: string, required: false }
+              - { label: Überschrift, name: title, widget: string, required: false }
+              - *body
+              - *buttons
+              - *bg
+              - *pad
+              - *anchor
 
-          # --- Abschluss ---
-          - label: Abschluss – Überschrift
-            name: cta_title
-            widget: string
-            required: false
-            hint: Leer lassen blendet den ganzen Abschluss-Block aus.
+          # ---------------------------------------------------------
+          - label: Bildergalerie
+            name: gallery
+            widget: object
+            summary: "Galerie · {{fields.title}}"
+            fields:
+              - &kicker { label: Kleine Zeile darüber, name: kicker, widget: string, required: false }
+              - &title { label: Überschrift, name: title, widget: string, required: false }
+              - &intro { label: Einleitung, name: intro, widget: markdown, required: false, buttons: [bold, italic, link], editor_components: [], modes: [rich_text, raw] }
+              - label: Bilder
+                name: images
+                widget: list
+                collapsed: true
+                summary: "{{fields.caption}}"
+                fields:
+                  - { label: Bild, name: image, widget: image }
+                  - { label: Bildunterschrift, name: caption, widget: string, required: false }
+              - { label: Spalten, name: cols, widget: number, value_type: int, min: 1, max: 6, default: 3 }
+              - { label: Bildformat, name: ratio, widget: select, default: quadrat, options: [{ label: Quadratisch, value: quadrat }, { label: "Querformat 4:3", value: quer }, { label: "Hochformat 3:4", value: hoch }, { label: "Breit 16:9", value: breit }, { label: Original, value: frei }] }
+              - { label: Bildunterschriften anzeigen, name: captions, widget: boolean, default: true, required: false }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
 
-          - label: Abschluss – Text
-            name: cta_intro
-            widget: text
-            required: false
+          # ---------------------------------------------------------
+          - label: Karten / Kacheln
+            name: cards
+            widget: object
+            summary: "Karten · {{fields.title}}"
+            fields:
+              - *kicker
+              - *title
+              - *intro
+              - label: Karten
+                name: items
+                widget: list
+                collapsed: true
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Bild, name: image, widget: image, required: false }
+                  - { label: Etikett, name: tag, widget: string, required: false, hint: "Kleines farbiges Schild, z. B. NEU" }
+                  - { label: Titel, name: title, widget: string, required: false }
+                  - { label: Text, name: text, widget: markdown, required: false, buttons: [bold, italic, link, bulleted-list], editor_components: [], modes: [rich_text, raw] }
+                  - { label: Link, name: link, widget: string, required: false, hint: "Macht die ganze Karte anklickbar." }
+                  - { label: Link-Text, name: linktext, widget: string, required: false, default: "Mehr erfahren" }
+              - { label: Spalten, name: cols, widget: number, value_type: int, min: 1, max: 5, default: 3 }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
 
-          - label: Abschluss – Knopf
-            name: cta_text
-            widget: string
-            required: false
-            hint: 'z. B. "Zur Produktseite". Leer lassen blendet den Block aus.'
+          # ---------------------------------------------------------
+          - label: Spalten mit Text
+            name: columns
+            widget: object
+            summary: "Spalten · {{fields.title}}"
+            fields:
+              - *kicker
+              - *title
+              - *intro
+              - label: Spalten
+                name: items
+                widget: list
+                collapsed: true
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Überschrift, name: title, widget: string, required: false }
+                  - *body
+                  - *buttons
+              - { label: Spalten pro Reihe, name: cols, widget: number, value_type: int, min: 1, max: 4, default: 2 }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
 
-          - label: Abschluss – Knopf-Ziel
-            name: cta_link
-            widget: string
-            required: false
-            default: produkte.html
-            hint: '"produkte.html", "index.html#kontakt" oder eine volle Adresse.'
+          # ---------------------------------------------------------
+          - label: Knöpfe
+            name: buttons
+            widget: object
+            summary: "Knöpfe"
+            fields:
+              - *buttons
+              - *align
+              - *bg
+              - *pad
+              - *anchor
+
+          # ---------------------------------------------------------
+          - label: Kennzahlen
+            name: stats
+            widget: object
+            summary: "Kennzahlen · {{fields.title}}"
+            fields:
+              - *kicker
+              - *title
+              - label: Zahlen
+                name: items
+                widget: list
+                summary: "{{fields.value}} {{fields.label}}"
+                fields:
+                  - { label: Wert, name: value, widget: string, hint: "z. B. 250+" }
+                  - { label: Beschriftung, name: label, widget: string }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
+
+          # ---------------------------------------------------------
+          - label: Zitat
+            name: quote
+            widget: object
+            summary: "Zitat · {{fields.author}}"
+            fields:
+              - { label: Zitat, name: text, widget: text }
+              - { label: Von, name: author, widget: string, required: false }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
+
+          # ---------------------------------------------------------
+          - label: Fragen & Antworten (FAQ)
+            name: faq
+            widget: object
+            summary: "FAQ · {{fields.title}}"
+            fields:
+              - *kicker
+              - *title
+              - *intro
+              - label: Fragen
+                name: items
+                widget: list
+                collapsed: true
+                summary: "{{fields.q}}"
+                fields:
+                  - { label: Frage, name: q, widget: string }
+                  - { label: Antwort, name: a, widget: markdown, buttons: [bold, italic, link, bulleted-list], editor_components: [], modes: [rich_text, raw] }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
+
+          # ---------------------------------------------------------
+          - label: Video
+            name: video
+            widget: object
+            summary: "Video · {{fields.url}}"
+            fields:
+              - *kicker
+              - *title
+              - { label: Video, name: url, widget: string, hint: "YouTube- oder Vimeo-Link einfügen, oder den Pfad einer hochgeladenen MP4-Datei." }
+              - { label: Breite, name: width, widget: select, default: schmal, options: [{ label: Schmal, value: schmal }, { label: Volle Breite, value: normal }] }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
+
+          # ---------------------------------------------------------
+          - label: Kontakt-Kacheln
+            name: contact
+            widget: object
+            summary: "Kontakt · {{fields.title}}"
+            fields:
+              - *kicker
+              - *title
+              - *intro
+              - label: Kacheln
+                name: items
+                widget: list
+                summary: "{{fields.label}}: {{fields.value}}"
+                fields:
+                  - { label: Bezeichnung, name: label, widget: string, hint: "z. B. E-Mail, Telefon, Instagram" }
+                  - { label: Angezeigter Text, name: value, widget: string, hint: "E-Mail-Adressen und Telefonnummern werden automatisch anklickbar." }
+                  - { label: Link (optional), name: link, widget: string, required: false, hint: "z. B. https://instagram.com/… oder whatsapp:+49…" }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
+
+          # ---------------------------------------------------------
+          - label: Einbetten (HTML-Code)
+            name: embed
+            widget: object
+            summary: "Einbetten · {{fields.title}}"
+            fields:
+              - *kicker
+              - *title
+              - { label: HTML-Code, name: html, widget: code, default_language: html, output_code_only: true, allow_language_selection: false, hint: "Für Discord-Widget, Google Maps, Formulare usw. Den Einbettungs-Code der jeweiligen Seite hier einfügen." }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
+
+          # ---------------------------------------------------------
+          - label: Auftrags-Warteschlange
+            name: queue
+            widget: object
+            summary: "Warteschlange · {{fields.title}}"
+            fields:
+              - *kicker
+              - *title
+              - *intro
+              - { label: Suchfeld anzeigen, name: search, widget: boolean, default: true, required: false }
+              - { label: Text wenn leer, name: empty, widget: string, required: false, default: "Gerade sind keine Aufträge in Arbeit." }
+              - *align
+              - *bg
+              - *pad
+              - *anchor
+
+          # ---------------------------------------------------------
+          - label: Abstand / Trennlinie
+            name: spacer
+            widget: object
+            summary: "Abstand"
+            fields:
+              - { label: Größe, name: size, widget: select, default: normal, options: [{ label: Klein, value: klein }, { label: Normal, value: normal }, { label: Groß, value: gross }] }
+              - { label: Linie, name: line, widget: select, default: keine, options: [{ label: Keine, value: keine }, { label: Dünn, value: duenn }, { label: Akzentstrich, value: akzent }] }
+              - *bg
 
   # =================================================================
-  #  4. Warteschlange
-  # =================================================================
-  - name: queue
-    label: Warteschlange
-    delete: false
-    editor:
-      preview: false
-    files:
-      - name: page
-        label: Texte der Warteschlange
-        file: content/queue-page.json
-        format: json
-        description: >-
-          Nur die Texte der Seite warteschlange.html. Die Aufträge selbst
-          kommen automatisch aus der Auftragsverwaltung auf deinem Rechner –
-          die schreibt content/queue.json. Diese Datei hier bitte nicht im
-          CMS anlegen oder bearbeiten.
-        fields:
-          - label: Überschrift
-            name: title
-            widget: string
-            required: false
-            default: Warteschlange
-
-          - label: Einleitung
-            name: intro
-            widget: text
-            required: false
-
-          - label: Hinweiskasten – Überschrift
-            name: hint_title
-            widget: string
-            required: false
-            hint: Leer lassen blendet den Kasten aus.
-
-          - label: Hinweiskasten – Text
-            name: hint_text
-            widget: text
-            required: false
-
-          # --- Beschreibung je Stufe ---
-          - label: Stufe 1 – Auftrag angenommen
-            name: stage_angenommen
-            widget: text
-            required: false
-            hint: Kurze Erklärung unter der Stufenüberschrift. Leer lassen = keine Erklärung.
-
-          - label: Stufe 2 – In Bearbeitung
-            name: stage_bearbeitung
-            widget: text
-            required: false
-
-          - label: Stufe 3 – Im Druck
-            name: stage_druck
-            widget: text
-            required: false
-
-          - label: Stufe 4 – Weiterverarbeitung
-            name: stage_weiterverarbeitung
-            widget: text
-            required: false
-
-          - label: Stufe 5 – Verpackt
-            name: stage_verpackt
-            widget: text
-            required: false
-
-          - label: Stufe 6 – Versendet
-            name: stage_versendet
-            widget: text
-            required: false
-
-  # =================================================================
-  #  5. Einstellungen
+  #  EINSTELLUNGEN – gelten fuer die ganze Webseite
   # =================================================================
   - name: settings
     label: Einstellungen
@@ -564,186 +392,60 @@ collections:
       preview: false
     files:
       - name: site
-        label: Seite & Kontakt
+        label: Webseite
         file: content/settings.json
         format: json
         fields:
-          # --- Sperre ---
-          - label: Seite gesperrt
-            name: maintenance
-            widget: boolean
-            default: false
-            hint: >-
-              An = Besucher sehen statt der Galerie einen Hinweis. Der
-              Admin-Bereich bleibt erreichbar. Achtung: Hinweisschild, keine
-              Zugangssperre – direkt aufgerufene Bilddateien bleiben abrufbar.
+          - { label: Name der Webseite, name: title, widget: string }
+          - { label: Logo, name: logo, widget: image, required: false, hint: "Leer lassen, um statt des Logos den Namen als Text zu zeigen." }
+          - { label: Akzentfarbe, name: accent, widget: color, default: "#e03a45", allowInput: true }
+          - { label: Startseite, name: home, widget: relation, collection: pages, value_field: "{{slug}}", search_fields: [title], display_fields: [title], default: start, hint: "Welche Seite beim Aufruf der Hauptadresse erscheint." }
 
-          - label: Text bei gesperrter Seite
-            name: maintenance_title
-            widget: string
+          - label: Menü
+            name: nav
+            widget: list
             required: false
-            default: Wir sind derzeit nicht erreichbar
+            collapsed: true
+            summary: "{{fields.label}} → {{fields.link}}"
+            hint: Die Einträge oben in der Kopfzeile. Reihenfolge per Drag & Drop.
+            fields:
+              - { label: Beschriftung, name: label, widget: string }
+              - { label: Link, name: link, widget: string, hint: "Seitenname (z. B. kontakt), #abschnitt oder https://…" }
+              - { label: Als farbigen Knopf zeigen, name: cta, widget: boolean, default: false, required: false }
 
-          - label: Zusatztext bei gesperrter Seite
-            name: maintenance_text
-            widget: text
-            required: false
-
-          # --- Ankündigungsleiste ---
-          - label: Ankündigungsleiste anzeigen
+          - label: Ankündigungsleiste
             name: announce_on
             widget: boolean
             default: false
             required: false
-            hint: Farbiger Balken ganz oben, z. B. für Aktionen oder Urlaubszeiten.
+            hint: Farbiger Streifen ganz oben auf jeder Seite.
+          - { label: Ankündigung – Text, name: announce_text, widget: string, required: false }
+          - { label: Ankündigung – Link, name: announce_link, widget: string, required: false }
 
-          - label: Text der Ankündigung
-            name: announce_text
-            widget: string
+          - { label: Fußzeile – Text unter dem Logo, name: footer_about, widget: markdown, required: false, buttons: [bold, italic, link], editor_components: [], modes: [rich_text, raw] }
+          - label: Fußzeile – Spalten
+            name: footer_cols
+            widget: list
             required: false
+            collapsed: true
+            summary: "{{fields.title}}"
+            hint: Z. B. eine Spalte „Rechtliches“ mit Links auf Impressum und Datenschutz.
+            fields:
+              - { label: Überschrift, name: title, widget: string, required: false }
+              - label: Links
+                name: links
+                widget: list
+                summary: "{{fields.label}}"
+                fields:
+                  - { label: Beschriftung, name: label, widget: string }
+                  - { label: Link, name: link, widget: string }
+          - { label: Fußzeile – Hinweis unten rechts, name: footer_note, widget: string, required: false }
 
-          - label: Ziel der Ankündigung
-            name: announce_link
-            widget: string
+          - label: Seite für Besucher sperren
+            name: maintenance
+            widget: boolean
+            default: false
             required: false
-            hint: Optional. Macht den Balken anklickbar, z. B. "#katalog".
-
-          # --- Identität ---
-          - label: Seitentitel
-            name: title
-            widget: string
-
-          - label: Untertitel
-            name: tagline
-            widget: string
-            required: false
-            hint: Kleine Zeile unter dem Namen in der Kopfzeile.
-
-          - label: Über dich
-            name: about
-            widget: text
-            required: false
-            hint: Erscheint auf der Bühne und in der Fußzeile.
-
-          - label: Logo (Wortmarke)
-            name: logo
-            widget: image
-            required: false
-            hint: >-
-              Steht oben links in der Kopfzeile, in der Fußzeile und auf der
-              Sperrseite. Querformat mit transparentem Hintergrund, etwa
-              10:1 breit zu hoch. Weiße Schrift wird im hellen Design
-              automatisch dunkel eingefärbt – das klappt nur bei einfarbigen
-              Logos. Leer lassen zeigt stattdessen den Seitentitel als Text.
-
-          - label: Akzentfarbe
-            name: accent
-            widget: color
-            required: false
-            default: "#e03a45"
-            allowInput: true
-            hint: Farbe für Knöpfe, Aufkleber und Überschriften-Striche.
-
-          # --- Kontakt ---
-          - label: WhatsApp
-            name: whatsapp
-            widget: string
-            required: false
-            hint: >-
-              Nummer mit Ländervorwahl (z. B. "+49 170 1234567") oder ein
-              fertiger wa.me-Link. Ist das Feld gefüllt, führt der Knopf in
-              der Detailansicht direkt zu WhatsApp statt zum Kontaktbereich.
-              Zusätzlich erscheint unten rechts ein schwebender
-              WhatsApp-Knopf.
-
-          - label: WhatsApp-Nachricht (allgemein)
-            name: whatsapp_text
-            widget: string
-            required: false
-            hint: >-
-              Steht schon im Chatfenster, wenn jemand den schwebenden Knopf
-              unten rechts oder "WhatsApp" bei den Kontakten antippt.
-              Leer lassen nimmt: "Hallo! Ich habe eine Frage."
-
-          - label: WhatsApp-Nachricht (Bestellung)
-            name: whatsapp_order_text
-            widget: string
-            required: false
-            hint: >-
-              Für den Bestellknopf am Objekt. Platzhalter werden ersetzt:
-              {titel}, {id}, {preis}, {kategorie}. Leere Platzhalter und
-              übrig gebliebene Klammern räume ich automatisch weg.
-              Leer lassen nimmt:
-              "Hallo! Ich möchte gerne bestellen: {titel} ({id})"
-
-          - label: E-Mail
-            name: email
-            widget: string
-            required: false
-            hint: >-
-              Rückfallebene für den Bestellknopf, falls keine WhatsApp-Nummer
-              hinterlegt ist – dann öffnet er eine E-Mail mit dem Objektnamen
-              im Betreff.
-
-          - label: Instagram
-            name: instagram
-            widget: string
-            required: false
-            hint: Benutzername oder volle Adresse.
-
-          - label: TikTok
-            name: tiktok
-            widget: string
-            required: false
-
-          - label: YouTube
-            name: youtube
-            widget: string
-            required: false
-
-          - label: Etsy-Shop
-            name: etsy
-            widget: string
-            required: false
-
-          - label: Discord-Widget
-            name: discord
-            widget: text
-            required: false
-            hint: >-
-              Zeigt deinen Server im Kontaktbereich, mit Mitgliederliste und
-              Beitreten-Knopf. Hier den kompletten Einbettungscode einfügen,
-              die Widget-Adresse oder einfach nur die Server-ID – ich hole
-              mir die Nummer selbst heraus. Den Code findest du in Discord
-              unter Servereinstellungen → Widget; dort muss "Server-Widget
-              aktivieren" eingeschaltet sein, sonst bleibt es leer.
-              Beachte: Das Widget lädt bei jedem Seitenaufruf mit und
-              übermittelt dabei die IP-Adresse der Besucher an Discord –
-              Discord gehört deshalb in deine Datenschutzerklärung.
-              Leer lassen blendet es aus.
-
-          - label: Telefon
-            name: phone
-            widget: string
-            required: false
-
-          # --- Rechtliches ---
-          - label: Impressum
-            name: imprint
-            widget: text
-            required: false
-            hint: >-
-              In Deutschland für gewerbliche Seiten Pflicht (§ 5 DDG):
-              Name, Anschrift, E-Mail. Leer lassen blendet den Link aus.
-
-          - label: Datenschutzerklärung
-            name: privacy
-            widget: text
-            required: false
-            hint: Leer lassen blendet den Link aus.
-
-          - label: Zusatz in der Fußzeile
-            name: footer_note
-            widget: string
-            required: false
-            hint: 'Optional, z. B. "Handgefertigt in Deutschland".'
+            hint: "Besucher sehen nur die Sperrseite. Du siehst die echte Seite weiter, solange du hier im Admin angemeldet bist."
+          - { label: Sperrseite – Überschrift, name: maintenance_title, widget: string, required: false }
+          - { label: Sperrseite – Text, name: maintenance_text, widget: text, required: false }

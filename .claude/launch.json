@@ -2,10 +2,16 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "galerie",
+      "name": "webseite",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["--yes", "serve", ".", "-l", "4173"],
       "port": 4173
+    },
+    {
+      "name": "decap-server",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "decap-server"],
+      "port": 8081
     }
   ]
 }
