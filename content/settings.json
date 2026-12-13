@@ -3,7 +3,13 @@
   "logo": "/assets/wordmark.webp",
   "accent": "#e03a45",
   "home": "start",
-  "nav": [],
+  "nav": [
+    {
+      "cta": true,
+      "label": "test",
+      "link": "https://www.nexusmods.com/profile/JazzyBunny"
+    }
+  ],
   "announce_on": false,
   "announce_text": "",
   "announce_link": "",
