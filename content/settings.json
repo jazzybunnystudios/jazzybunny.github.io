@@ -1,8 +1,16 @@
 {
-  "title": "JazzyBunny Studios",
-  "logo": "/assets/wordmark.webp",
   "accent": "#e03a45",
+  "announce_link": "",
+  "announce_on": false,
+  "announce_text": "",
+  "footer_about": "",
+  "footer_cols": [],
+  "footer_note": "",
   "home": "start",
+  "logo": "/assets/wordmark.webp",
+  "maintenance": true,
+  "maintenance_text": "",
+  "maintenance_title": "Come Back Later :)",
   "nav": [
     {
       "cta": true,
@@ -10,13 +18,5 @@
       "link": "https://www.nexusmods.com/profile/JazzyBunny"
     }
   ],
-  "announce_on": false,
-  "announce_text": "",
-  "announce_link": "",
-  "footer_about": "",
-  "footer_cols": [],
-  "footer_note": "",
-  "maintenance": true,
-  "maintenance_title": "Come Back Later :)",
-  "maintenance_text": ""
+  "title": "JazzyBunny Studios"
 }

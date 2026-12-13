@@ -1,0 +1,47 @@
+{
+  "blocks": [
+    {
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "buttons": [],
+      "height": "gross",
+      "pad": "normal",
+      "text": "Ein kurzer Satz über dich.",
+      "title": "Hallo Welt",
+      "type": "hero"
+    },
+    {
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "normal",
+      "type": "image",
+      "width": "normal"
+    },
+    {
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "cols": 3,
+      "items": [
+        {
+          "text": "Text",
+          "title": "Eins"
+        },
+        {
+          "text": "Text",
+          "title": "Zwei"
+        },
+        {
+          "text": "Text",
+          "title": "Drei"
+        }
+      ],
+      "pad": "normal",
+      "title": "Karten",
+      "type": "cards"
+    }
+  ],
+  "title": "Testseite"
+}
