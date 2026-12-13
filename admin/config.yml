@@ -2,7 +2,7 @@
 #  JazzyBunny Studios – Website-Builder (Decap CMS)
 #
 #  WICHTIG: Nach jeder Aenderung an dieser Datei die Versionsnummer in
-#  admin/index.html hochzaehlen (config.yml?v=30 -> ?v=31). Sonst arbeitet
+#  admin/index.html hochzaehlen (config.yml?v=31 -> ?v=32). Sonst arbeitet
 #  der Browser bis zu zehn Minuten mit der alten Fassung weiter.
 # ===================================================================
 
@@ -76,6 +76,7 @@ collections:
             summary: "Bühne · {{fields.title}}"
             fields:
               - { label: Logo anzeigen, name: logo, widget: boolean, default: false, required: false, hint: "Zeigt eure Wortmarke groß über der Überschrift." }
+              - { label: Logo-Größe, name: logosize, widget: slider, min: 0, max: 200, step: 5, default: 100, required: false }
               - { label: Kleine Zeile darüber, name: kicker, widget: string, required: false }
               - { label: Überschrift, name: title, widget: string, required: false, hint: "Gotham-Schrift: am besten nur Buchstaben, keine Umlaute/Ziffern." }
               - { label: Text, name: text, widget: text, required: false }
@@ -136,6 +137,7 @@ collections:
             summary: "Bild · {{fields.caption}}"
             fields:
               - { label: Bild, name: image, widget: image }
+              - &size { label: Größe, name: size, widget: slider, min: 0, max: 200, step: 5, default: 100, required: false, hint: "100 % = Standardgröße. Darunter kleiner, darüber größer (höchstens so breit wie der Bildschirm)." }
               - { label: Beschreibung (für Blinde/Google), name: alt, widget: string, required: false }
               - { label: Bildunterschrift, name: caption, widget: string, required: false }
               - { label: Link beim Anklicken, name: link, widget: string, required: false }
@@ -152,6 +154,7 @@ collections:
             summary: "Bild + Text · {{fields.title}}"
             fields:
               - { label: Bild, name: image, widget: image, required: false }
+              - { label: Bildgröße, name: size, widget: slider, min: 0, max: 200, step: 5, default: 100, required: false, hint: "100 % = Bild und Text gleich breit. 200 % = Bild doppelt so breit wie der Text." }
               - { label: Bild-Beschreibung, name: alt, widget: string, required: false }
               - { label: Bild-Seite, name: side, widget: select, default: links, options: [{ label: Links, value: links }, { label: Rechts, value: rechts }] }
               - { label: Kleine Zeile darüber, name: kicker, widget: string, required: false }
@@ -180,6 +183,7 @@ collections:
                   - { label: Bild, name: image, widget: image }
                   - { label: Bildunterschrift, name: caption, widget: string, required: false }
               - { label: Spalten, name: cols, widget: number, value_type: int, min: 1, max: 6, default: 3 }
+              - { label: Größe der Galerie, name: size, widget: slider, min: 0, max: 200, step: 5, default: 100, required: false, hint: "100 % = volle Seitenbreite." }
               - { label: Bildformat, name: ratio, widget: select, default: quadrat, options: [{ label: Quadratisch, value: quadrat }, { label: "Querformat 4:3", value: quer }, { label: "Hochformat 3:4", value: hoch }, { label: "Breit 16:9", value: breit }, { label: Original, value: frei }] }
               - { label: Bildunterschriften anzeigen, name: captions, widget: boolean, default: true, required: false }
               - *align

@@ -23,6 +23,10 @@
     return Math.max(min, Math.min(max, n));
   }
   function asset(p) { return JB.asset ? JB.asset(p) : p; }
+  // Groessen-Regler: 0–200 %, Standard 100 % -> Faktor 0–2
+  function scale(x) { return num(x, 100, 0, 200) / 100; }
+  // Breite fuer Bilder: Grundbreite × Faktor, nie breiter als der Bildschirm
+  function scaledWidth(base, s) { return 'width:min(calc(' + base + ' * ' + s + '), calc(100vw - 32px))'; }
 
   /**
    * Macht aus dem, was im Admin bei "Link" steht, eine echte Adresse:
@@ -122,7 +126,8 @@
 
   R.hero = function (b) {
     var s = '';
-    if (b.logo && JB.logo) s += '<img class="hero-logo" src="' + esc(asset(JB.logo)) + '" alt="' + esc(JB.title || '') + '">';
+    var ls = scale(b.logosize);
+    if (b.logo && JB.logo && ls) s += '<img class="hero-logo" style="width:min(calc(520px * ' + ls + '), 90vw)" src="' + esc(asset(JB.logo)) + '" alt="' + esc(JB.title || '') + '">';
     if (b.kicker) s += '<span class="kicker">' + esc(b.kicker) + '</span>';
     if (b.title) s += '<h1 class="h-display">' + esc(b.title) + '</h1>';
     if (b.text) s += '<p class="hero-sub">' + esc(b.text) + '</p>';
@@ -144,34 +149,43 @@
   };
 
   R.image = function (b) {
-    if (!b.image) return '';
+    var s = scale(b.size);
+    if (!b.image || !s) return '';
     var img = '<img src="' + esc(asset(b.image)) + '" alt="' + esc(b.alt || '') + '" loading="lazy">';
     if (b.link) img = '<a ' + aAttrs(b.link) + '>' + img + '</a>';
-    var w = { schmal: 'w-narrow', voll: 'full' }[b.width] || 'w-normal';
-    return '<figure class="figure ' + w + '">' + img +
-      (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
+    var voll = b.width === 'voll';
+    var base = voll ? '100vw' : (b.width === 'schmal' ? '760px' : '1232px');
+    var style = voll ? 'width:min(calc(100vw * ' + s + '), 100vw)' : scaledWidth(base, s);
+    return '<div class="img-box"><figure class="figure' + (voll && s >= 1 ? ' full' : '') + '" style="' + style + '">' + img +
+      (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure></div>';
   };
 
   R.split = function (b) {
-    var media = b.image ? '<div class="split-media"><img src="' + esc(asset(b.image)) + '" alt="' + esc(b.alt || '') + '" loading="lazy"></div>' : '<div class="split-media"></div>';
+    var s = scale(b.size);
+    var media = b.image && s ? '<div class="split-media"><img src="' + esc(asset(b.image)) + '" alt="' + esc(b.alt || '') + '" loading="lazy"></div>' : '';
     var txt = '<div class="split-text">' +
       (b.kicker ? '<span class="kicker">' + esc(b.kicker) + '</span>' : '') +
       (b.title ? '<h2 class="h-section size-m title-line">' + esc(b.title) + '</h2>' : '') +
       '<div class="rich muted" style="margin-top:18px">' + md(b.body) + '</div>' +
       buttons(b.buttons) + '</div>';
-    return '<div class="split ' + (b.side === 'rechts' ? 'img-right' : '') + '">' + media + txt + '</div>';
+    // Die Bildgroesse verschiebt das Verhaeltnis der beiden Spalten (100 % = halbe-halbe).
+    var right = b.side === 'rechts';
+    var cols = right ? '1fr ' + s + 'fr' : s + 'fr 1fr';
+    return '<div class="split' + (right ? ' img-right' : '') + (media ? '' : ' no-media') + '" style="--split:' + cols + '">' + media + txt + '</div>';
   };
 
   R.gallery = function (b) {
     var cols = num(b.cols, 3, 1, 6);
     var ratio = { quadrat: '1 / 1', quer: '4 / 3', hoch: '3 / 4', breit: '16 / 9' }[b.ratio];
     var items = arr(b.images).filter(function (i) { return i && i.image; });
-    return head(b) + '<div class="gallery' + (ratio ? '' : ' ratio-frei') + '" style="--cols:' + cols + (ratio ? ';--ratio:' + ratio : '') + '" data-lightbox>' +
+    var s = scale(b.size);
+    if (!s) return head(b);
+    return head(b) + '<div class="img-box"><div class="gallery' + (ratio ? '' : ' ratio-frei') + '" style="' + scaledWidth('1232px', s) + ';--cols:' + cols + (ratio ? ';--ratio:' + ratio : '') + '" data-lightbox>' +
       items.map(function (i) {
         return '<figure><button type="button" data-src="' + esc(asset(i.image)) + '" data-caption="' + esc(i.caption || '') + '">' +
           '<img src="' + esc(asset(i.image)) + '" alt="' + esc(i.caption || '') + '" loading="lazy"></button>' +
           (i.caption && b.captions !== false ? '<figcaption>' + esc(i.caption) + '</figcaption>' : '') + '</figure>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div>';
   };
 
   R.cards = function (b) {
@@ -251,7 +265,7 @@
   /* ---------- Zusammensetzen ---------- */
   var SPACING = { keiner: 'pad-none', klein: 'pad-s', gross: 'pad-l' };
   var BG = { abgesetzt: 'bg-soft', dunkel: 'bg-sunken', akzent: 'bg-accent' };
-  var ALIGN = { mitte: 'align-center', rechts: 'align-right' };
+  var ALIGN = { links: 'align-left', mitte: 'align-center', rechts: 'align-right' };
 
   JB.renderBlock = function (b, i) {
     b = b || {};

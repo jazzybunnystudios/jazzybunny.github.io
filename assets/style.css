@@ -259,8 +259,9 @@ a.announce-text:hover { text-decoration: underline; }
 .blk-hero.align-right .hero-sub { margin-left: auto; }
 .has-bgimg .hero-sub { color: var(--fg); text-shadow: 0 1px 12px var(--bg); }
 .has-bgimg .h-display { text-shadow: 0 2px 18px var(--bg); }
-.hero-logo { width: min(520px, 82vw); margin: 0 0 26px; }
+.hero-logo { width: min(520px, 82vw); max-width: none; margin: 0 0 26px; }
 .align-center .hero-logo { margin-inline: auto; }
+.align-right .hero-logo { margin-left: auto; }
 
 /* Bild */
 .figure { margin: 0; }
@@ -269,11 +270,21 @@ a.announce-text:hover { text-decoration: underline; }
 .figure figcaption { margin-top: 12px; color: var(--fg-muted); font-size: .88rem; }
 .w-narrow { max-width: 760px; margin-inline: auto; }
 .w-normal { max-width: var(--wrap); margin-inline: auto; }
+/* Schmale Kaesten folgen der Ausrichtung des Bausteins */
+.align-left .w-narrow, .align-left .w-normal { margin-left: 0; }
+.align-right .w-narrow, .align-right .w-normal { margin-right: 0; }
+
+/* Bild-Halter: richtet Bilder aus und laesst sie ueber 100 % wachsen */
+.img-box { display: flex; justify-content: flex-start; }
+.align-center .img-box { justify-content: center; }
+.align-right .img-box { justify-content: flex-end; }
+.img-box > * { flex: none; max-width: none; }
 
 /* Bild + Text */
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+.split { display: grid; grid-template-columns: var(--split, 1fr 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .split.img-right .split-media { order: 2; }
 .split-media img { width: 100%; border-radius: var(--radius-lg); }
+.split.no-media { grid-template-columns: 1fr; }
 
 /* Galerie */
 .gallery { display: grid; gap: 14px; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
@@ -346,9 +357,10 @@ a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
 /* Video und Einbettung */
 .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: #000; }
 .video iframe, .video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.embed { display: flex; justify-content: center; }
+.embed { display: flex; justify-content: flex-start; }
 .embed iframe { max-width: 100%; border-radius: var(--radius-lg); }
-.align-left .embed { justify-content: flex-start; }
+.align-center .embed { justify-content: center; }
+.align-right .embed { justify-content: flex-end; }
 
 /* Trenner */
 .divider { border: 0; border-top: 1px solid var(--border); margin: 0; }

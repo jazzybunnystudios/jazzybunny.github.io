@@ -20,7 +20,57 @@
     })
     .catch(function () {});
 
-  CMS.registerPreviewStyle('/assets/style.css?v=30');
+  CMS.registerPreviewStyle('/assets/style.css?v=31');
+
+  /* ---------- Eigenes Feld: Schieberegler fuer Groessen in % ---------- */
+  var SliderControl = createClass({
+    current: function () {
+      var f = this.props.field;
+      var v = this.props.value;
+      var d = f.get('default');
+      if (v === undefined || v === null || v === '') v = d === undefined ? 100 : d;
+      return Number(v);
+    },
+    set: function (v) {
+      var f = this.props.field;
+      var min = f.get('min') === undefined ? 0 : f.get('min');
+      var max = f.get('max') === undefined ? 200 : f.get('max');
+      v = Math.round(Number(v));
+      if (isNaN(v)) return;
+      this.props.onChange(Math.max(min, Math.min(max, v)));
+    },
+    render: function () {
+      var self = this, f = this.props.field;
+      var v = this.current();
+      var min = f.get('min') === undefined ? 0 : f.get('min');
+      var max = f.get('max') === undefined ? 200 : f.get('max');
+      var step = f.get('step') || 1;
+      var d = f.get('default') === undefined ? 100 : f.get('default');
+      return h('div', {
+        className: this.props.classNameWrapper,
+        style: { display: 'flex', alignItems: 'center', gap: '14px' }
+      },
+        h('input', {
+          type: 'range', id: this.props.forID, min: min, max: max, step: step, value: v,
+          onChange: function (e) { self.set(e.target.value); },
+          style: { flex: 1, accentColor: '#e03a45', cursor: 'pointer' }
+        }),
+        h('input', {
+          type: 'number', min: min, max: max, value: v, 'aria-label': 'Wert in Prozent',
+          onChange: function (e) { self.set(e.target.value); },
+          style: { width: '72px', padding: '6px 8px', border: '1px solid #dfdfe3', borderRadius: '4px', font: 'inherit' }
+        }),
+        h('span', null, '%'),
+        h('button', {
+          type: 'button', title: 'Zurück auf ' + d + ' %',
+          onClick: function () { self.set(d); },
+          style: { padding: '6px 10px', border: '1px solid #dfdfe3', borderRadius: '4px', background: '#fff', cursor: 'pointer', font: 'inherit' }
+        }, d + ' %')
+      );
+    }
+  });
+  var SliderPreview = function (props) { return h('span', null, (props.value == null ? 100 : props.value) + ' %'); };
+  CMS.registerWidget('slider', SliderControl, SliderPreview);
 
   var PagePreview = createClass({
     componentDidMount: function () { this.enhance(); },
