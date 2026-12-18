@@ -20,7 +20,7 @@
     })
     .catch(function () {});
 
-  CMS.registerPreviewStyle('/assets/style.css?v=37');
+  CMS.registerPreviewStyle('/assets/style.css?v=38');
 
   /* ---------- Eigenes Feld: Schieberegler fuer Groessen in % ---------- */
   var SliderControl = createClass({

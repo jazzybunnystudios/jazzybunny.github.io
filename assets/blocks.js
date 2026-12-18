@@ -160,12 +160,12 @@
   };
 
   // NSFW: Bild verschwommen, erst nach Klick scharf
-  function nsfw(html, on) {
+  function nsfw(html, on, noBadge) {
     if (!on) return html;
     // Im Builder nur leicht verschwommen, ohne Hinweis darueber
     if (JB.edit) return '<span class="nsfw-wrap nsfw-edit" data-nsfw>' + html + '</span>';
     return '<span class="nsfw-wrap" data-nsfw>' + html +
-      '<span class="nsfw-cover" role="button" tabindex="0" aria-label="Adult-Bild anzeigen"><b>Adult</b><small>Klicken zum Anzeigen</small></span></span>';
+      '<span class="nsfw-cover" role="button" tabindex="0" aria-label="Adult-Bild anzeigen">' + (noBadge ? '' : '<b>Adult</b>') + '<small>Klicken zum Anzeigen</small></span></span>';
   }
 
   R.image = function (b) {
@@ -222,7 +222,7 @@
     var cols = num(b.cols, 3, 1, 5);
     return head(b) + '<div class="cards" style="--cols:' + cols + '">' + arr(b.items).map(function (c, n) {
       c = c || {};
-      var inner = (c.image ? '<div class="card-img">' + nsfw('<img src="' + esc(asset(c.image)) + '" alt="" loading="lazy">', c.nsfw) + '</div>' : '') +
+      var inner = (c.image ? '<div class="card-img">' + nsfw('<img src="' + esc(asset(c.image)) + '" alt="" loading="lazy">', c.nsfw, true) + '</div>' : '') +
         '<div class="card-body">' +
         (c.tag || c.nsfw ? '<div class="card-tags">' +
           // Adult-Schild immer zuerst; ein gleichlautendes Etikett nicht doppelt zeigen
