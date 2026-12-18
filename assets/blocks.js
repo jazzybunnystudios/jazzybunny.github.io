@@ -163,7 +163,7 @@
   function nsfw(html, on) {
     if (!on) return html;
     return '<span class="nsfw-wrap' + (JB.edit ? ' nsfw-edit' : '') + '" data-nsfw>' + html +
-      '<span class="nsfw-cover" role="button" tabindex="0" aria-label="NSFW-Bild anzeigen"><b>NSFW</b><small>' +
+      '<span class="nsfw-cover" role="button" tabindex="0" aria-label="Adult-Bild anzeigen"><b>Adult</b><small>' +
       (JB.edit ? 'nur auf der Seite verschwommen' : 'Klicken zum Anzeigen') + '</small></span></span>';
   }
 
@@ -223,7 +223,9 @@
       c = c || {};
       var inner = (c.image ? '<div class="card-img">' + nsfw('<img src="' + esc(asset(c.image)) + '" alt="" loading="lazy">', c.nsfw) + '</div>' : '') +
         '<div class="card-body">' +
-        (c.tag ? '<span class="card-tag"' + ef('items.' + n + '.tag') + '>' + esc(c.tag) + '</span>' : '') +
+        (c.tag || c.nsfw ? '<div class="card-tags">' +
+          (c.tag ? '<span class="card-tag"' + ef('items.' + n + '.tag') + '>' + esc(c.tag) + '</span>' : '') +
+          (c.nsfw ? '<span class="card-tag tag-adult">Adult</span>' : '') + '</div>' : '') +
         (c.title ? '<h3' + ef('items.' + n + '.title') + '>' + esc(c.title) + '</h3>' : '') +
         (c.text ? '<div class="rich">' + md(c.text) + '</div>' : '') +
         (c.link ? '<div class="card-more">' + esc(c.linktext || 'Mehr erfahren') + ' &rarr;</div>' : '') +
