@@ -517,4 +517,4 @@ body > main { flex: 1 0 auto; }
 .gallery .nsfw-wrap:not(.shown) button:hover img { transform: scale(1.12); }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .card-tags .card-tag { margin-bottom: 0; }
-.card-tag.tag-adult { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+

@@ -162,9 +162,10 @@
   // NSFW: Bild verschwommen, erst nach Klick scharf
   function nsfw(html, on) {
     if (!on) return html;
-    return '<span class="nsfw-wrap' + (JB.edit ? ' nsfw-edit' : '') + '" data-nsfw>' + html +
-      '<span class="nsfw-cover" role="button" tabindex="0" aria-label="Adult-Bild anzeigen"><b>Adult</b><small>' +
-      (JB.edit ? 'nur auf der Seite verschwommen' : 'Klicken zum Anzeigen') + '</small></span></span>';
+    // Im Builder nur leicht verschwommen, ohne Hinweis darueber
+    if (JB.edit) return '<span class="nsfw-wrap nsfw-edit" data-nsfw>' + html + '</span>';
+    return '<span class="nsfw-wrap" data-nsfw>' + html +
+      '<span class="nsfw-cover" role="button" tabindex="0" aria-label="Adult-Bild anzeigen"><b>Adult</b><small>Klicken zum Anzeigen</small></span></span>';
   }
 
   R.image = function (b) {
@@ -224,8 +225,10 @@
       var inner = (c.image ? '<div class="card-img">' + nsfw('<img src="' + esc(asset(c.image)) + '" alt="" loading="lazy">', c.nsfw) + '</div>' : '') +
         '<div class="card-body">' +
         (c.tag || c.nsfw ? '<div class="card-tags">' +
-          (c.tag ? '<span class="card-tag"' + ef('items.' + n + '.tag') + '>' + esc(c.tag) + '</span>' : '') +
-          (c.nsfw ? '<span class="card-tag tag-adult">Adult</span>' : '') + '</div>' : '') +
+          // Adult-Schild immer zuerst; ein gleichlautendes Etikett nicht doppelt zeigen
+          (c.nsfw ? '<span class="card-tag tag-adult">Adult</span>' : '') +
+          (c.tag && !(c.nsfw && /^\s*adult\s*$/i.test(c.tag)) ? '<span class="card-tag"' + ef('items.' + n + '.tag') + '>' + esc(c.tag) + '</span>' : '') +
+          '</div>' : '') +
         (c.title ? '<h3' + ef('items.' + n + '.title') + '>' + esc(c.title) + '</h3>' : '') +
         (c.text ? '<div class="rich">' + md(c.text) + '</div>' : '') +
         (c.link ? '<div class="card-more">' + esc(c.linktext || 'Mehr erfahren') + ' &rarr;</div>' : '') +
