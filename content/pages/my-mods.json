@@ -32,7 +32,8 @@
           "image": "/images/uploads/2218-1784652374-1029785280.png",
           "link": "https://www.nexusmods.com/fallout76/mods/2218",
           "linktext": "VIEW ON NEXUS MODS",
-          "tag": "ADULT"
+          "tag": "",
+          "nsfw": true
         },
         {
           "title": "Thongs of Appalachia",
@@ -40,7 +41,8 @@
           "image": "/images/uploads/2018-1784662104-718295076.png",
           "link": "https://www.nexusmods.com/fallout76/mods/2018",
           "linktext": "VIEW ON NEXUS MODS",
-          "tag": "ADULT"
+          "tag": "",
+          "nsfw": true
         },
         {
           "title": "Maxsons Jacket",
@@ -69,7 +71,8 @@
           "link": "https://www.nexusmods.com/atlyss/mods/44",
           "linktext": "VIEW ON NEXUS MODS",
           "image": "/images/uploads/44-1796743060-327963389.png",
-          "tag": "Adult"
+          "tag": "",
+          "nsfw": true
         },
         {
           "title": "Infinit Engery",
