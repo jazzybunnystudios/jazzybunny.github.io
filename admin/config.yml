@@ -140,6 +140,7 @@ collections:
             summary: "Bild · {{fields.caption}}"
             fields:
               - { label: Bild, name: image, widget: image }
+              - { label: "NSFW (verschwommen bis Klick)", name: nsfw, widget: boolean, default: false, required: false }
               - &size { label: Größe, name: size, widget: slider, min: 0, max: 200, step: 5, default: 100, required: false, hint: "100 % = Standardgröße. Darunter kleiner, darüber größer (höchstens so breit wie der Bildschirm)." }
               - { label: Beschreibung (für Blinde/Google), name: alt, widget: string, required: false }
               - { label: Bildunterschrift, name: caption, widget: string, required: false }
@@ -158,6 +159,7 @@ collections:
             summary: "Bild + Text · {{fields.title}}"
             fields:
               - { label: Bild, name: image, widget: image, required: false }
+              - { label: "NSFW (verschwommen bis Klick)", name: nsfw, widget: boolean, default: false, required: false }
               - { label: Bildgröße, name: size, widget: slider, min: 0, max: 200, step: 5, default: 100, required: false, hint: "100 % = Bild und Text gleich breit. 200 % = Bild doppelt so breit wie der Text." }
               - { label: Bild-Beschreibung, name: alt, widget: string, required: false }
               - { label: Bild-Seite, name: side, widget: select, default: links, options: [{ label: Links, value: links }, { label: Rechts, value: rechts }] }
@@ -186,6 +188,7 @@ collections:
                 summary: "{{fields.caption}}"
                 fields:
                   - { label: Bild, name: image, widget: image }
+                  - { label: "NSFW (verschwommen bis Klick)", name: nsfw, widget: boolean, default: false, required: false }
                   - { label: Bildunterschrift, name: caption, widget: string, required: false }
               - { label: Spalten, name: cols, widget: number, value_type: int, min: 1, max: 6, default: 3 }
               - { label: Größe der Galerie, name: size, widget: slider, min: 0, max: 200, step: 5, default: 100, required: false, hint: "100 % = volle Seitenbreite." }
@@ -213,6 +216,7 @@ collections:
                 summary: "{{fields.title}}"
                 fields:
                   - { label: Bild, name: image, widget: image, required: false }
+                  - { label: "NSFW (verschwommen bis Klick)", name: nsfw, widget: boolean, default: false, required: false }
                   - { label: Etikett, name: tag, widget: string, required: false, hint: "Kleines farbiges Schild, z. B. NEU" }
                   - { label: Titel, name: title, widget: string, required: false }
                   - { label: Text, name: text, widget: markdown, required: false, buttons: [bold, italic, link, bulleted-list], editor_components: [], modes: [rich_text, raw] }

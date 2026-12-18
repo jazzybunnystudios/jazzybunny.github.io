@@ -497,3 +497,21 @@ body.maintenance-on .adminbar { display: none; }
 body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 body > * { flex-shrink: 0; }
 body > main { flex: 1 0 auto; }
+
+/* NSFW: verschwommen bis zum Klick */
+.nsfw-wrap { position: relative; display: block; overflow: hidden; border-radius: inherit; }
+.nsfw-wrap img { filter: blur(28px); transform: scale(1.12); transition: filter .3s, transform .3s; }
+.nsfw-wrap.shown img { filter: none; transform: none; }
+.nsfw-wrap.nsfw-edit img { filter: blur(5px); transform: none; }
+.nsfw-cover {
+  position: absolute; inset: 0; z-index: 2; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: rgba(8,8,12,.45); color: #fff; text-align: center;
+}
+.nsfw-cover b { font-size: .85rem; font-weight: 800; letter-spacing: .16em; background: var(--accent); padding: 5px 10px; border-radius: 4px; }
+.nsfw-cover small { font-size: .72rem; opacity: .9; }
+.nsfw-wrap.shown .nsfw-cover { display: none; }
+.nsfw-wrap.nsfw-edit .nsfw-cover { inset: auto auto 8px 8px; background: none; pointer-events: none; }
+.card-img .nsfw-wrap { height: 100%; }
+.gallery .nsfw-wrap { border-radius: var(--radius-lg); }
+.gallery .nsfw-wrap:not(.shown) button:hover img { transform: scale(1.12); }

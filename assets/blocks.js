@@ -159,11 +159,20 @@
     return '<div class="rich ' + (b.width === 'normal' ? 'w-normal' : 'w-narrow') + '">' + md(b.body) + '</div>';
   };
 
+  // NSFW: Bild verschwommen, erst nach Klick scharf
+  function nsfw(html, on) {
+    if (!on) return html;
+    return '<span class="nsfw-wrap' + (JB.edit ? ' nsfw-edit' : '') + '" data-nsfw>' + html +
+      '<span class="nsfw-cover" role="button" tabindex="0" aria-label="NSFW-Bild anzeigen"><b>NSFW</b><small>' +
+      (JB.edit ? 'nur auf der Seite verschwommen' : 'Klicken zum Anzeigen') + '</small></span></span>';
+  }
+
   R.image = function (b) {
     var s = scale(b.size);
     if (!b.image || !s) return '';
     var img = '<img src="' + esc(asset(b.image)) + '" alt="' + esc(b.alt || '') + '" loading="lazy">';
     if (b.link) img = '<a ' + aAttrs(b.link) + '>' + img + '</a>';
+    img = nsfw(img, b.nsfw);
     var voll = b.width === 'voll';
     var base = voll ? '100vw' : (b.width === 'schmal' ? '760px' : '1232px');
     var style = voll && !inCell ? 'width:min(calc(100vw * ' + s + '), 100vw)' : scaledWidth(base, s);
@@ -175,7 +184,7 @@
 
   R.split = function (b) {
     var s = scale(b.size);
-    var media = b.image && s ? '<div class="split-media"><img src="' + esc(asset(b.image)) + '" alt="' + esc(b.alt || '') + '" loading="lazy"></div>' : '';
+    var media = b.image && s ? '<div class="split-media">' + nsfw('<img src="' + esc(asset(b.image)) + '" alt="' + esc(b.alt || '') + '" loading="lazy">', b.nsfw) + '</div>' : '';
     var txt = '<div class="split-text">' +
       (b.kicker ? '<span class="kicker"' + ef('kicker') + '>' + esc(b.kicker) + '</span>' : '') +
       (b.title ? '<h2 class="h-section size-m title-line"' + ef('title') + '>' + esc(b.title) + '</h2>' : '') +
@@ -202,8 +211,8 @@
   };
   function galleryItems(items, b) {
     return items.map(function (i) {
-      return '<figure><button type="button" data-src="' + esc(asset(i.image)) + '" data-caption="' + esc(i.caption || '') + '">' +
-        '<img src="' + esc(asset(i.image)) + '" alt="' + esc(i.caption || '') + '" loading="lazy"></button>' +
+      return '<figure>' + nsfw('<button type="button" data-src="' + esc(asset(i.image)) + '" data-caption="' + esc(i.caption || '') + '">' +
+        '<img src="' + esc(asset(i.image)) + '" alt="' + esc(i.caption || '') + '" loading="lazy"></button>', i.nsfw) +
         (i.caption && b.captions !== false ? '<figcaption>' + esc(i.caption) + '</figcaption>' : '') + '</figure>';
     }).join('');
   }
@@ -212,7 +221,7 @@
     var cols = num(b.cols, 3, 1, 5);
     return head(b) + '<div class="cards" style="--cols:' + cols + '">' + arr(b.items).map(function (c, n) {
       c = c || {};
-      var inner = (c.image ? '<div class="card-img"><img src="' + esc(asset(c.image)) + '" alt="" loading="lazy"></div>' : '') +
+      var inner = (c.image ? '<div class="card-img">' + nsfw('<img src="' + esc(asset(c.image)) + '" alt="" loading="lazy">', c.nsfw) + '</div>' : '') +
         '<div class="card-body">' +
         (c.tag ? '<span class="card-tag"' + ef('items.' + n + '.tag') + '>' + esc(c.tag) + '</span>' : '') +
         (c.title ? '<h3' + ef('items.' + n + '.title') + '>' + esc(c.title) + '</h3>' : '') +
@@ -352,6 +361,20 @@
   /* ---------- Leben einhauchen (Bildvergroesserung, Warteschlange) ---------- */
   JB.enhance = function (root, doc) {
     doc = doc || document;
+    // NSFW-Bilder: erster Klick deckt auf (Link/Vergroesserung erst beim naechsten Klick)
+    if (!JB.edit && !root._nsfw) {
+      root._nsfw = true;
+      var reveal = function (e) {
+        var c = e.target.closest && e.target.closest('.nsfw-cover');
+        if (!c) return;
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        e.stopPropagation();
+        c.parentNode.classList.add('shown');
+      };
+      root.addEventListener('click', reveal, true);
+      root.addEventListener('keydown', reveal, true);
+    }
     Array.prototype.forEach.call(root.querySelectorAll('[data-lightbox]'), function (g) { lightbox(g, doc); });
     Array.prototype.forEach.call(root.querySelectorAll('[data-queue]'), function (q) { queue(q); });
   };
