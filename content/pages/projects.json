@@ -32,6 +32,25 @@
       ],
       "image": "/images/uploads/theater-kino-vorhaenge-mit-fokus-lichtvektor-illustration-10.avif",
       "anchor": ""
+    },
+    {
+      "type": "split",
+      "side": "links",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "normal",
+      "title": "Sir.Crapy Bot",
+      "body": "A simple Discord bot.\nBased on Lucia Discord bot.\nHe is Living on \"ProxyPlace\" Discord.\n",
+      "buttons": [
+        {
+          "label": "Visit Sir.Crapy",
+          "link": "https://discord.gg/axTwQAm7MW",
+          "style": "rahmen"
+        }
+      ],
+      "image": "/images/uploads/pfp-1.png",
+      "size": 65,
+      "kicker": ""
     }
   ]
 }
