@@ -21,24 +21,6 @@
       "bg": "standard",
       "bgform": "kasten",
       "pad": "normal",
-      "title": "Project Pony",
-      "body": "",
-      "buttons": [
-        {
-          "label": "Coming soon",
-          "link": "",
-          "style": "rahmen"
-        }
-      ],
-      "image": "/images/uploads/theater-kino-vorhaenge-mit-fokus-lichtvektor-illustration-10.avif",
-      "anchor": ""
-    },
-    {
-      "type": "split",
-      "side": "links",
-      "bg": "standard",
-      "bgform": "kasten",
-      "pad": "normal",
       "title": "Sir.Crapy Bot",
       "body": "A simple Discord bot.\nBased on Lucia Discord bot.\nHe is Living on \"ProxyPlace\" Discord.\n",
       "buttons": [
