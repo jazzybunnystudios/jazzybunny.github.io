@@ -2,5 +2,18 @@
   "title": "Pictures",
   "description": "",
   "bare": false,
-  "blocks": []
+  "blocks": [
+    {
+      "type": "gallery",
+      "ratio": "quadrat",
+      "captions": true,
+      "align": "mitte",
+      "bg": "standard",
+      "bgform": "kasten",
+      "pad": "normal",
+      "title": "The fashion boutique",
+      "cols": 3,
+      "images": []
+    }
+  ]
 }
